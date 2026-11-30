@@ -18,7 +18,7 @@ authors = [
     { name = "Thor Whalen" },
 ]
 # The core needs the store (dol) and the command line (cw). Syncing the store to a
-# private git repository reuses acquaint's guarded sync, an optional extra.
+# private git repository reuses privsync's guarded sync, an optional extra.
 dependencies = [
     "dol",
     "cw>=0.1.1,<0.2",
@@ -34,7 +34,7 @@ Documentation = "https://addaix.github.io/ideadump"
 
 [project.optional-dependencies]
 git = [
-    "acquaint>=0.0.18",
+    "privsync>=0.0.1",
 ]
 # A semantic scorer for `find` (BM25 stays the default): embeddings from the fleet's ir.
 semantic = [

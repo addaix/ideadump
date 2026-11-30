@@ -2,15 +2,15 @@
 
 The data root (see :mod:`ideadump.store`) can be a plain folder (the default) or a
 checkout of a **private** repository, so ideas are versioned and reachable from any
-machine. The git work is not reimplemented here: it is ``acquaint``'s guarded sync
-(``acquaint.sync``), which creates the repository private, refuses anything that is not
+machine. The git work is not reimplemented here: it is the guarded sync of the
+``privsync`` package, which creates the repository private, refuses anything that is not
 private, and installs a pre-push guard that re-checks the remote and its visibility on
 every push. It is an optional dependency: ``pip install ideadump[git]``.
 
 - ``ideadump sync-init <owner>/<name>`` makes the data root a checkout of that
   repository, creating it private if it does not exist. An existing ideas folder is
   adopted; on a second machine, clone the repository into the data root first.
-- ``ideadump sync`` commits everything, rebases onto the remote (acquaint's push raises
+- ``ideadump sync`` commits everything, rebases onto the remote (privsync's push raises
   on a conflict rather than committing markers), pushes, then regenerates the pages
   from the merged records. The pages carry a merge driver in ``.gitattributes`` that
   never conflicts, since they are rebuilt anyway. When the data root is not a checkout
@@ -44,36 +44,50 @@ _EXTRA_HINT = (
 )
 
 
+def _namespace():
+    """The names this app gives privsync: git config keys, repository description, the commands messages mention."""
+    from privsync import SyncNamespace
+
+    return SyncNamespace(
+        name="ideadump",
+        command="ideadump sync",
+        subject="ideas",
+        store="ideas",
+        description="ideadump ideas (private)",
+        gitignore="# generated, never synced\n.DS_Store\n.ideadump.lock\n",
+    )
+
+
 def _backend():
     try:
-        from acquaint import sync as backend
-        from acquaint.store import AcquaintError
+        from privsync import PrivsyncError
+        from privsync import sync as backend
     except ImportError as error:  # pragma: no cover - depends on the environment
         raise IdeadumpError(_EXTRA_HINT) from error
-    return backend, AcquaintError
+    return backend, PrivsyncError
 
 
 def _translate(message: str) -> str:
-    """acquaint's messages name its own commands; spell them as ideadump's.
+    """privsync's messages name its commands; spell them as ideadump's.
 
-    >>> _translate("run `acquaint sync init --repo a/b --existing-only` first")
+    >>> _translate("run `ideadump sync init --repo a/b --existing-only` first")
     'run `ideadump sync-init a/b` first'
-    >>> _translate("then run `acquaint sync push`")
+    >>> _translate("then run `ideadump sync push`")
     'then run `ideadump sync`'
     """
     message = re.sub(
-        r"acquaint sync init(?: --repo)? (\S+?)(?: --existing-only)?(?=`|\s|$)",
+        r"ideadump sync init(?: --repo)? (\S+?)(?: --existing-only)?(?=`|\s|$)",
         r"ideadump sync-init \1",
         message,
     )
-    message = message.replace("acquaint sync init --repo", "ideadump sync-init")
-    return message.replace("acquaint sync push", "ideadump sync")
+    message = message.replace("ideadump sync init --repo", "ideadump sync-init")
+    return message.replace("ideadump sync push", "ideadump sync")
 
 
 def _call(func_name: str, *args, **kwargs) -> dict:
     backend, backend_error = _backend()
     try:
-        return getattr(backend, func_name)(*args, **kwargs)
+        return getattr(backend, func_name)(*args, namespace=_namespace(), **kwargs)
     except backend_error as error:
         raise IdeadumpError(_translate(str(error))) from error
 
@@ -96,6 +110,24 @@ def _prepare(root: Path) -> None:
         check=True,
         capture_output=True,
     )
+
+
+def _adopt_legacy_setup(root: Path) -> None:
+    """A data root set up when this module still used acquaint's sync carries ``acquaint.*`` git keys and acquaint's hook; set it up again under ideadump's own names.
+
+    The repository is the one already recorded, so this is ``sync-init --existing-only``
+    for a checkout that is already in place. Nothing is created and nothing is pushed.
+    """
+
+    def config(key: str) -> str:
+        done = subprocess.run(
+            ["git", "config", "--get", key], cwd=root, capture_output=True, text=True
+        )
+        return done.stdout.strip()
+
+    if config("ideadump.repo") or not config("acquaint.repo"):
+        return
+    _call("init", root, config("acquaint.repo"), create=False)
 
 
 def _check_records(root: Path) -> None:
@@ -139,6 +171,7 @@ def sync(*, message: str | None = None, data_dir: Any = None) -> dict:
         }
     from ideadump.tools import reindex
 
+    _adopt_legacy_setup(root)
     with writing(None, data_dir_=root):
         _check_records(root)
         _prepare(root)
@@ -167,6 +200,7 @@ def sync_status(*, data_dir: Any = None) -> dict:
     root = _data_dir(data_dir)
     if not (root / ".git").exists():
         return {"synced": False, "root": str(root), "text": f"{root}: local only"}
+    _adopt_legacy_setup(root)
     result = _call("status", root)
     text = "\n".join(f"{k}: {v}" for k, v in result.items() if k != "text")
     return {**result, "text": text}
