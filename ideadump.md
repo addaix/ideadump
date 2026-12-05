@@ -1,4 +1,4 @@
-> built 2026-11-23 06:40 UTC from edac9ff (main) · ideadump 0.0.4. Details: build_info.json
+> built 2026-12-05 17:04 UTC from ec097df (main) · ideadump 0.0.5. Details: build_info.json
 
 # index.html.md
 
@@ -51,6 +51,17 @@ ideadump sync-status
 ```
 
 The git work is [acquaint](https://github.com/thorwhalen/acquaint)’s guarded sync: it refuses a repository that is not private, and a pre-push hook re-checks the remote and its visibility on every push. `sync-init` adopts an existing ideas folder (and refuses one that is a checkout of another repository); on a second machine, clone the repository into the data folder first. Generated pages are marked in `.gitattributes` so they never conflict: `sync` rebuilds them from the merged records after each rebase. A private repository is access control, not encryption.
+
+## Routing ideas to work as it happens
+
+`ideadump.route` asks of each piece of recent activity (a ledger, an issue list, a commit log) whether it touches an idea, and returns *candidates for an agent to read*, never a verdict. The activity comes from an `ActivitySource` you provide (`FileListSource` reads pages of text from disk), the threshold is the `accept` predicate (two shared words by default), and the notice goes to a `sink` you give (`append_to_file` writes a Markdown file); with no sink nothing is sent. See [the decision]().
+
+```python
+from ideadump import FileListSource, route
+from ideadump.route import append_to_file
+
+route(FileListSource(["recent-work.md"]), sink=append_to_file("candidates.md"))
+```
 
 ## Python
 
@@ -168,6 +179,7 @@ The command line (`ideadump --help`) and the agent skill shipped in
 | [`ls`](_autosummary/ideadump.html.md#ideadump.ls)(\*[, tag, status, limit, files, data_dir])      | The ideas, newest first, optionally only those with a tag or a status.                              |
 | [`note`](_autosummary/ideadump.html.md#ideadump.note)(idea, \*[, text, file, depth, title, ...])    | Attach a research note (Markdown) to an idea, from `text` or a `file` path.                         |
 | [`reindex`](_autosummary/ideadump.html.md#ideadump.reindex)(\*[, files, data_dir])                     | Regenerate every idea page and the root index from the records.                                     |
+| [`route`](_autosummary/ideadump.html.md#ideadump.route)(source, \*[, since, accept, limit, ...])     | Candidates among the ideas for each activity of `source`; nothing is sent without a `sink`.         |
 | [`show`](_autosummary/ideadump.html.md#ideadump.show)(idea, \*[, files, data_dir])                  | One idea: its record, and the text of its page (words, summary, research, links).                   |
 | [`sync`](_autosummary/ideadump.html.md#ideadump.sync)(\*[, message, data_dir])                      | Commit every change in the data root, rebase onto the remote, push (no-op when not a git checkout). |
 | [`sync_init`](_autosummary/ideadump.html.md#ideadump.sync_init)(repo, \*[, dry_run, data_dir])           | Make the data root a checkout of the private GitHub repository `repo` (owner/name).                 |
@@ -176,10 +188,28 @@ The command line (`ideadump --help`) and the agent skill shipped in
 | [`update`](_autosummary/ideadump.html.md#ideadump.update)(idea, \*[, title, summary, tags, ...])      | Change an idea's title, summary, status, or tags (`tags` replaces, `add_tags` adds).                |
 | [`where`](_autosummary/ideadump.html.md#ideadump.where)(\*[, data_dir])                              | Where the ideas are stored, and whether that folder is synced to a git repository.                  |
 
+### Classes
+
+| [`Activity`](_autosummary/ideadump.html.md#ideadump.Activity)(text[, ref, at])   | One piece of "what is happening": its text, where it came from, and when.   |
+|------------------------------------------------------------------------------|-----------------------------------------------------------------------------|
+| [`FileListSource`](_autosummary/ideadump.html.md#ideadump.FileListSource)(paths)       | Each text file in `paths` is one activity: ref is the path, `at` its mtime. |
+
 ### Exceptions
 
 | [`IdeadumpError`](_autosummary/ideadump.html.md#ideadump.IdeadumpError)   | An error whose message says what to do next.   |
 |------------------------------------------------------------------|------------------------------------------------|
+
+### *class* ideadump.Activity(text, ref='', at=None)
+
+Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
+
+One piece of “what is happening”: its text, where it came from, and when.
+
+### *class* ideadump.FileListSource(paths)
+
+Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
+
+Each text file in `paths` is one activity: ref is the path, `at` its mtime.
 
 ### *exception* ideadump.IdeadumpError
 
@@ -249,6 +279,23 @@ Notes are never overwritten: a second note the same day gets its own file.
 ### ideadump.reindex(, files=None, data_dir=None)
 
 Regenerate every idea page and the root index from the records.
+
+* **Return type:**
+  [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
+
+### ideadump.route(source, , since=None, accept=None, limit=3, sink=None, seen=None, \*\*find_kwargs)
+
+Candidates among the ideas for each activity of `source`; nothing is sent without a `sink`.
+
+`accept` filters each hit of [`ideadump.find()`](_autosummary/ideadump.html.md#ideadump.find); by default a hit must share
+two words with the activity, unless a `score`/`scorer` other than the lexical
+one is given (its hits may share none), when every hit with a positive score is
+kept. At most `limit` hits are kept per activity, after `accept` and `seen`.
+`seen`, a set the caller keeps, holds `(activity ref, text digest, idea id)`
+triples already delivered through a `sink`: a repeated run does not repeat
+itself, and a page that has changed is routed again. Activities with no `ref`
+are never deduplicated. `find_kwargs` (`files`, `data_dir`, `scorer`,
+`score`) go to `find`. Returns `{"candidates", "text"}`.
 
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
@@ -720,16 +767,18 @@ False
 
 # About this build
 
-This documentation was built on **2026-11-23 06:40 UTC** from commit <a href="https://github.com/addaix/ideadump/commit/edac9ffd625f9f613ebcfdc4fdd2dd6bc4afb3f6"><code>edac9ff</code></a> on branch <code>main</code>, for **ideadump 0.0.4** (from <code>pyproject.toml</code>).
+This documentation was built on **2026-12-05 17:04 UTC** from commit <a href="https://github.com/addaix/ideadump/commit/ec097df72ee586d2c064b0bd4ef69480a34067ee"><code>ec097df</code></a> on branch <code>main</code>, for **ideadump 0.0.5** (from <code>pyproject.toml</code>).
 
-#### NOTE
-Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
+#### WARNING
+The documentation and the package may be misaligned:
+
+- The documented version (0.0.5) is behind the latest release on PyPI (0.0.6): `pip install ideadump` gives newer code than these docs describe.
 
 ## Source
 
 |                     |                                                                                                                                                        |
 |---------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Commit              | <a href="https://github.com/addaix/ideadump/commit/edac9ffd625f9f613ebcfdc4fdd2dd6bc4afb3f6"><code>edac9ffd625f9f613ebcfdc4fdd2dd6bc4afb3f6</code></a> |
+| Commit              | <a href="https://github.com/addaix/ideadump/commit/ec097df72ee586d2c064b0bd4ef69480a34067ee"><code>ec097df72ee586d2c064b0bd4ef69480a34067ee</code></a> |
 | Branch              | <code>main</code>                                                                                                                                      |
 | Tags at this commit | none                                                                                                                                                   |
 | Working tree        | clean                                                                                                                                                  |
@@ -740,15 +789,15 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 |              |                                                                                            |
 |--------------|--------------------------------------------------------------------------------------------|
 | Repository   | <code>addaix/ideadump</code>                                                               |
-| Run          | <a href="https://github.com/addaix/ideadump/actions/runs/45125531616">45125531616</a>      |
+| Run          | <a href="https://github.com/addaix/ideadump/actions/runs/47545565287">47545565287</a>      |
 | Ref          | <code>refs/heads/main</code>                                                               |
-| Event commit | <code>edac9ffd625f9f613ebcfdc4fdd2dd6bc4afb3f6</code> (in the history of the built commit) |
+| Event commit | <code>ec097df72ee586d2c064b0bd4ef69480a34067ee</code> (in the history of the built commit) |
 
 ## Tools
 
 |          |         |
 |----------|---------|
-| epythet  | 0.2.23  |
+| epythet  | 0.2.26  |
 | Sphinx   | 9.1.1   |
 | docutils | 0.22.4  |
 | Python   | 3.12.16 |
@@ -767,14 +816,14 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 ## Package on PyPI
 
-Latest release: <a href="https://pypi.org/project/ideadump/0.0.4/">0.0.4</a>, the same as the documented version.
+Latest release: <a href="https://pypi.org/project/ideadump/0.0.6/">0.0.6</a>, newer than the documented version (0.0.5).
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/addaix/ideadump && cd ideadump
-git checkout edac9ffd625f9f613ebcfdc4fdd2dd6bc4afb3f6
-pip install "epythet==0.2.23"
+git checkout ec097df72ee586d2c064b0bd4ef69480a34067ee
+pip install "epythet==0.2.26"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```
 

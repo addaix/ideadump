@@ -28,6 +28,7 @@ The command line (`ideadump --help`) and the agent skill shipped in
 | [`ls`](#ideadump.ls)(\*[, tag, status, limit, files, data_dir])      | The ideas, newest first, optionally only those with a tag or a status.                              |
 | [`note`](#ideadump.note)(idea, \*[, text, file, depth, title, ...])    | Attach a research note (Markdown) to an idea, from `text` or a `file` path.                         |
 | [`reindex`](#ideadump.reindex)(\*[, files, data_dir])                     | Regenerate every idea page and the root index from the records.                                     |
+| [`route`](#ideadump.route)(source, \*[, since, accept, limit, ...])     | Candidates among the ideas for each activity of `source`; nothing is sent without a `sink`.         |
 | [`show`](#ideadump.show)(idea, \*[, files, data_dir])                  | One idea: its record, and the text of its page (words, summary, research, links).                   |
 | [`sync`](#ideadump.sync)(\*[, message, data_dir])                      | Commit every change in the data root, rebase onto the remote, push (no-op when not a git checkout). |
 | [`sync_init`](#ideadump.sync_init)(repo, \*[, dry_run, data_dir])           | Make the data root a checkout of the private GitHub repository `repo` (owner/name).                 |
@@ -36,10 +37,28 @@ The command line (`ideadump --help`) and the agent skill shipped in
 | [`update`](#ideadump.update)(idea, \*[, title, summary, tags, ...])      | Change an idea's title, summary, status, or tags (`tags` replaces, `add_tags` adds).                |
 | [`where`](#ideadump.where)(\*[, data_dir])                              | Where the ideas are stored, and whether that folder is synced to a git repository.                  |
 
+### Classes
+
+| [`Activity`](#ideadump.Activity)(text[, ref, at])   | One piece of "what is happening": its text, where it came from, and when.   |
+|------------------------------------------------------------------------------|-----------------------------------------------------------------------------|
+| [`FileListSource`](#ideadump.FileListSource)(paths)       | Each text file in `paths` is one activity: ref is the path, `at` its mtime. |
+
 ### Exceptions
 
 | [`IdeadumpError`](#ideadump.IdeadumpError)   | An error whose message says what to do next.   |
 |------------------------------------------------------------------|------------------------------------------------|
+
+### *class* ideadump.Activity(text, ref='', at=None)
+
+Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
+
+One piece of “what is happening”: its text, where it came from, and when.
+
+### *class* ideadump.FileListSource(paths)
+
+Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
+
+Each text file in `paths` is one activity: ref is the path, `at` its mtime.
 
 ### *exception* ideadump.IdeadumpError
 
@@ -109,6 +128,23 @@ Notes are never overwritten: a second note the same day gets its own file.
 ### ideadump.reindex(, files=None, data_dir=None)
 
 Regenerate every idea page and the root index from the records.
+
+* **Return type:**
+  [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
+
+### ideadump.route(source, , since=None, accept=None, limit=3, sink=None, seen=None, \*\*find_kwargs)
+
+Candidates among the ideas for each activity of `source`; nothing is sent without a `sink`.
+
+`accept` filters each hit of [`ideadump.find()`](#ideadump.find); by default a hit must share
+two words with the activity, unless a `score`/`scorer` other than the lexical
+one is given (its hits may share none), when every hit with a positive score is
+kept. At most `limit` hits are kept per activity, after `accept` and `seen`.
+`seen`, a set the caller keeps, holds `(activity ref, text digest, idea id)`
+triples already delivered through a `sink`: a repeated run does not repeat
+itself, and a page that has changed is routed again. Activities with no `ref`
+are never deduplicated. `find_kwargs` (`files`, `data_dir`, `scorer`,
+`score`) go to `find`. Returns `{"candidates", "text"}`.
 
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)

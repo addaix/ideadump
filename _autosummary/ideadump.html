@@ -89,6 +89,8 @@ data-aria-dark="Switch to auto color mode">
       <i class="i-lucide close"></i>
     </button>
     <div class="sy-scrollbar sy-rside-inner px-6 xl:top-16 xl:sticky xl:pl-0 pt-6 pb-4"><div class="localtoc"><h3>On this page</h3><ul>
+<li><a class="reference internal" href="#ideadump.Activity"><code class="docutils literal notranslate"><span class="pre">Activity</span></code></a></li>
+<li><a class="reference internal" href="#ideadump.FileListSource"><code class="docutils literal notranslate"><span class="pre">FileListSource</span></code></a></li>
 <li><a class="reference internal" href="#ideadump.IdeadumpError"><code class="docutils literal notranslate"><span class="pre">IdeadumpError</span></code></a></li>
 <li><a class="reference internal" href="#ideadump.add"><code class="docutils literal notranslate"><span class="pre">add()</span></code></a></li>
 <li><a class="reference internal" href="#ideadump.data_dir"><code class="docutils literal notranslate"><span class="pre">data_dir()</span></code></a></li>
@@ -97,6 +99,7 @@ data-aria-dark="Switch to auto color mode">
 <li><a class="reference internal" href="#ideadump.ls"><code class="docutils literal notranslate"><span class="pre">ls()</span></code></a></li>
 <li><a class="reference internal" href="#ideadump.note"><code class="docutils literal notranslate"><span class="pre">note()</span></code></a></li>
 <li><a class="reference internal" href="#ideadump.reindex"><code class="docutils literal notranslate"><span class="pre">reindex()</span></code></a></li>
+<li><a class="reference internal" href="#ideadump.route"><code class="docutils literal notranslate"><span class="pre">route()</span></code></a></li>
 <li><a class="reference internal" href="#ideadump.show"><code class="docutils literal notranslate"><span class="pre">show()</span></code></a></li>
 <li><a class="reference internal" href="#ideadump.sync"><code class="docutils literal notranslate"><span class="pre">sync()</span></code></a></li>
 <li><a class="reference internal" href="#ideadump.sync_init"><code class="docutils literal notranslate"><span class="pre">sync_init()</span></code></a></li>
@@ -171,26 +174,42 @@ by default a local folder, optionally a checkout of a private git repository.</p
 <tr class="row-odd"><td><p><a class="reference internal" href="#ideadump.reindex" title="ideadump.reindex"><code class="xref py py-obj docutils literal notranslate"><span class="pre">reindex</span></code></a>(*[, files, data_dir])</p></td>
 <td><p>Regenerate every idea page and the root index from the records.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#ideadump.show" title="ideadump.show"><code class="xref py py-obj docutils literal notranslate"><span class="pre">show</span></code></a>(idea, *[, files, data_dir])</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#ideadump.route" title="ideadump.route"><code class="xref py py-obj docutils literal notranslate"><span class="pre">route</span></code></a>(source, *[, since, accept, limit, ...])</p></td>
+<td><p>Candidates among the ideas for each activity of <code class="docutils literal notranslate"><span class="pre">source</span></code>; nothing is sent without a <code class="docutils literal notranslate"><span class="pre">sink</span></code>.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#ideadump.show" title="ideadump.show"><code class="xref py py-obj docutils literal notranslate"><span class="pre">show</span></code></a>(idea, *[, files, data_dir])</p></td>
 <td><p>One idea: its record, and the text of its page (words, summary, research, links).</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#ideadump.sync" title="ideadump.sync"><code class="xref py py-obj docutils literal notranslate"><span class="pre">sync</span></code></a>(*[, message, data_dir])</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#ideadump.sync" title="ideadump.sync"><code class="xref py py-obj docutils literal notranslate"><span class="pre">sync</span></code></a>(*[, message, data_dir])</p></td>
 <td><p>Commit every change in the data root, rebase onto the remote, push (no-op when not a git checkout).</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#ideadump.sync_init" title="ideadump.sync_init"><code class="xref py py-obj docutils literal notranslate"><span class="pre">sync_init</span></code></a>(repo, *[, dry_run, data_dir])</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#ideadump.sync_init" title="ideadump.sync_init"><code class="xref py py-obj docutils literal notranslate"><span class="pre">sync_init</span></code></a>(repo, *[, dry_run, data_dir])</p></td>
 <td><p>Make the data root a checkout of the private GitHub repository <code class="docutils literal notranslate"><span class="pre">repo</span></code> (owner/name).</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#ideadump.sync_status" title="ideadump.sync_status"><code class="xref py py-obj docutils literal notranslate"><span class="pre">sync_status</span></code></a>(*[, data_dir])</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#ideadump.sync_status" title="ideadump.sync_status"><code class="xref py py-obj docutils literal notranslate"><span class="pre">sync_status</span></code></a>(*[, data_dir])</p></td>
 <td><p>Whether the data root is synced, to which repository, and what is uncommitted.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#ideadump.text_files" title="ideadump.text_files"><code class="xref py py-obj docutils literal notranslate"><span class="pre">text_files</span></code></a>(root)</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#ideadump.text_files" title="ideadump.text_files"><code class="xref py py-obj docutils literal notranslate"><span class="pre">text_files</span></code></a>(root)</p></td>
 <td><p>A <code class="docutils literal notranslate"><span class="pre">dol</span></code> files store under <code class="docutils literal notranslate"><span class="pre">root</span></code>: <code class="docutils literal notranslate"><span class="pre">/</span></code>-separated keys, UTF-8 text values.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#ideadump.update" title="ideadump.update"><code class="xref py py-obj docutils literal notranslate"><span class="pre">update</span></code></a>(idea, *[, title, summary, tags, ...])</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#ideadump.update" title="ideadump.update"><code class="xref py py-obj docutils literal notranslate"><span class="pre">update</span></code></a>(idea, *[, title, summary, tags, ...])</p></td>
 <td><p>Change an idea's title, summary, status, or tags (<code class="docutils literal notranslate"><span class="pre">tags</span></code> replaces, <code class="docutils literal notranslate"><span class="pre">add_tags</span></code> adds).</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#ideadump.where" title="ideadump.where"><code class="xref py py-obj docutils literal notranslate"><span class="pre">where</span></code></a>(*[, data_dir])</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#ideadump.where" title="ideadump.where"><code class="xref py py-obj docutils literal notranslate"><span class="pre">where</span></code></a>(*[, data_dir])</p></td>
 <td><p>Where the ideas are stored, and whether that folder is synced to a git repository.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p class="rubric">Classes</p>
+<div class="table-wrapper autosummary longtable docutils container">
+<table class="autosummary longtable docutils align-default">
+<tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="#ideadump.Activity" title="ideadump.Activity"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Activity</span></code></a>(text[, ref, at])</p></td>
+<td><p>One piece of &quot;what is happening&quot;: its text, where it came from, and when.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#ideadump.FileListSource" title="ideadump.FileListSource"><code class="xref py py-obj docutils literal notranslate"><span class="pre">FileListSource</span></code></a>(paths)</p></td>
+<td><p>Each text file in <code class="docutils literal notranslate"><span class="pre">paths</span></code> is one activity: ref is the path, <code class="docutils literal notranslate"><span class="pre">at</span></code> its mtime.</p></td>
 </tr>
 </tbody>
 </table>
@@ -205,6 +224,24 @@ by default a local folder, optionally a checkout of a private git repository.</p
 </tbody>
 </table>
 </div>
+<dl class="py class">
+<dt class="sig sig-object py" id="ideadump.Activity">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">ideadump.</span></span><span class="sig-name descname"><span class="pre">Activity</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">text</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ref</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">''</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">at</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/ideadump/route.html#Activity"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#ideadump.Activity" title="Link to this definition">#</a></dt>
+<dd><p>Bases: <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#object" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></a></p>
+<p>One piece of “what is happening”: its text, where it came from, and when.</p>
+<dl class="field-list simple">
+</dl>
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="ideadump.FileListSource">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">ideadump.</span></span><span class="sig-name descname"><span class="pre">FileListSource</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">paths</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/ideadump/route.html#FileListSource"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#ideadump.FileListSource" title="Link to this definition">#</a></dt>
+<dd><p>Bases: <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#object" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></a></p>
+<p>Each text file in <code class="docutils literal notranslate"><span class="pre">paths</span></code> is one activity: ref is the path, <code class="docutils literal notranslate"><span class="pre">at</span></code> its mtime.</p>
+<dl class="field-list simple">
+</dl>
+</dd></dl>
+
 <dl class="py exception">
 <dt class="sig sig-object py" id="ideadump.IdeadumpError">
 <span class="property"><span class="k"><span class="pre">exception</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">ideadump.</span></span><span class="sig-name descname"><span class="pre">IdeadumpError</span></span><a class="reference internal" href="../_modules/ideadump/base.html#IdeadumpError"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#ideadump.IdeadumpError" title="Link to this definition">#</a></dt>
@@ -295,6 +332,26 @@ Notes are never overwritten: a second note the same day gets its own file.</p>
 <dt class="sig sig-object py" id="ideadump.reindex">
 <span class="sig-prename descclassname"><span class="pre">ideadump.</span></span><span class="sig-name descname"><span class="pre">reindex</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">files</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">data_dir</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/ideadump/tools.html#reindex"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#ideadump.reindex" title="Link to this definition">#</a></dt>
 <dd><p>Regenerate every idea page and the root index from the records.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">dict</span></code></a></span></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="ideadump.route">
+<span class="sig-prename descclassname"><span class="pre">ideadump.</span></span><span class="sig-name descname"><span class="pre">route</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">source</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">since</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">accept</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">limit</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">3</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">sink</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">seen</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">find_kwargs</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/ideadump/route.html#route"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#ideadump.route" title="Link to this definition">#</a></dt>
+<dd><p>Candidates among the ideas for each activity of <code class="docutils literal notranslate"><span class="pre">source</span></code>; nothing is sent without a <code class="docutils literal notranslate"><span class="pre">sink</span></code>.</p>
+<p><code class="docutils literal notranslate"><span class="pre">accept</span></code> filters each hit of <a class="reference internal" href="#ideadump.find" title="ideadump.find"><code class="xref py py-func docutils literal notranslate"><span class="pre">ideadump.find()</span></code></a>; by default a hit must share
+two words with the activity, unless a <code class="docutils literal notranslate"><span class="pre">score</span></code>/<code class="docutils literal notranslate"><span class="pre">scorer</span></code> other than the lexical
+one is given (its hits may share none), when every hit with a positive score is
+kept. At most <code class="docutils literal notranslate"><span class="pre">limit</span></code> hits are kept per activity, after <code class="docutils literal notranslate"><span class="pre">accept</span></code> and <code class="docutils literal notranslate"><span class="pre">seen</span></code>.
+<code class="docutils literal notranslate"><span class="pre">seen</span></code>, a set the caller keeps, holds <code class="docutils literal notranslate"><span class="pre">(activity</span> <span class="pre">ref,</span> <span class="pre">text</span> <span class="pre">digest,</span> <span class="pre">idea</span> <span class="pre">id)</span></code>
+triples already delivered through a <code class="docutils literal notranslate"><span class="pre">sink</span></code>: a repeated run does not repeat
+itself, and a page that has changed is routed again. Activities with no <code class="docutils literal notranslate"><span class="pre">ref</span></code>
+are never deduplicated. <code class="docutils literal notranslate"><span class="pre">find_kwargs</span></code> (<code class="docutils literal notranslate"><span class="pre">files</span></code>, <code class="docutils literal notranslate"><span class="pre">data_dir</span></code>, <code class="docutils literal notranslate"><span class="pre">scorer</span></code>,
+<code class="docutils literal notranslate"><span class="pre">score</span></code>) go to <code class="docutils literal notranslate"><span class="pre">find</span></code>. Returns <code class="docutils literal notranslate"><span class="pre">{&quot;candidates&quot;,</span> <span class="pre">&quot;text&quot;}</span></code>.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">dict</span></code></a></span></p>
@@ -453,7 +510,7 @@ is already a checkout of a different repository is refused.</p>
     </div>
   </div>
 </footer>
-      <script src="../_static/documentation_options.js?v=8c5712d9"></script>
+      <script src="../_static/documentation_options.js?v=282f96c0"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../_static/clipboard.min.js?v=a7894cd8"></script>

@@ -1,36 +1,36 @@
 {
   "schema_version": 1,
-  "built_at": "2026-11-23T06:40:23Z",
+  "built_at": "2026-12-05T17:04:59Z",
   "package": {
     "name": "ideadump",
-    "version": "0.0.4",
+    "version": "0.0.5",
     "display_name": "ideadump",
     "source": "pyproject.toml"
   },
   "git": {
     "available": true,
-    "commit": "edac9ffd625f9f613ebcfdc4fdd2dd6bc4afb3f6",
-    "short_commit": "edac9ff",
+    "commit": "ec097df72ee586d2c064b0bd4ef69480a34067ee",
+    "short_commit": "ec097df",
     "branch": "main",
     "tags": [],
     "dirty": false,
     "remote_url": "https://github.com/addaix/ideadump",
-    "commit_url": "https://github.com/addaix/ideadump/commit/edac9ffd625f9f613ebcfdc4fdd2dd6bc4afb3f6",
+    "commit_url": "https://github.com/addaix/ideadump/commit/ec097df72ee586d2c064b0bd4ef69480a34067ee",
     "error": null
   },
   "ci": {
     "provider": "github",
     "repository": "addaix/ideadump",
-    "sha": "edac9ffd625f9f613ebcfdc4fdd2dd6bc4afb3f6",
+    "sha": "ec097df72ee586d2c064b0bd4ef69480a34067ee",
     "sha_in_history": true,
     "ref": "refs/heads/main",
     "ref_name": "main",
-    "run_id": "45125531616",
-    "run_url": "https://github.com/addaix/ideadump/actions/runs/45125531616",
+    "run_id": "47545565287",
+    "run_url": "https://github.com/addaix/ideadump/actions/runs/47545565287",
     "server_url": "https://github.com"
   },
   "tools": {
-    "epythet": "0.2.23",
+    "epythet": "0.2.26",
     "sphinx": "9.1.1",
     "docutils": "0.22.4",
     "python": "3.12.16"
@@ -56,18 +56,20 @@
   },
   "site": {
     "modules_documented": 7,
-    "objects_documented": 44
+    "objects_documented": 49
   },
   "pypi": {
     "checked": true,
-    "latest": "0.0.4",
-    "relation": "same",
+    "latest": "0.0.6",
+    "relation": "behind",
     "error": null
   },
-  "reproduce": "git clone https://github.com/addaix/ideadump && cd ideadump\ngit checkout edac9ffd625f9f613ebcfdc4fdd2dd6bc4afb3f6\npip install \"epythet==0.2.23\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
+  "reproduce": "git clone https://github.com/addaix/ideadump && cd ideadump\ngit checkout ec097df72ee586d2c064b0bd4ef69480a34067ee\npip install \"epythet==0.2.26\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
   "warnings": [],
   "alignment": {
-    "aligned": true,
-    "notes": []
+    "aligned": false,
+    "notes": [
+      "The documented version (0.0.5) is behind the latest release on PyPI (0.0.6): `pip install ideadump` gives newer code than these docs describe."
+    ]
   }
 }

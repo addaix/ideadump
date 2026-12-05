@@ -93,6 +93,7 @@ data-aria-dark="Switch to auto color mode">
 <li><a class="reference internal" href="#syncing-to-a-private-git-repository">Syncing to a private git repository</a></li>
 </ul>
 </li>
+<li><a class="reference internal" href="#routing-ideas-to-work-as-it-happens">Routing ideas to work as it happens</a></li>
 <li><a class="reference internal" href="#python">Python</a></li>
 <li><a class="reference internal" href="#agent-skill">Agent skill</a></li>
 </ul>
@@ -161,6 +162,16 @@ data-aria-dark="Switch to auto color mode">
 <p>The git work is <a class="reference external" href="https://github.com/thorwhalen/acquaint">acquaint</a>’s guarded sync: it refuses a repository that is not private, and a pre-push hook re-checks the remote and its visibility on every push. <code class="docutils literal notranslate"><span class="pre">sync-init</span></code> adopts an existing ideas folder (and refuses one that is a checkout of another repository); on a second machine, clone the repository into the data folder first. Generated pages are marked in <code class="docutils literal notranslate"><span class="pre">.gitattributes</span></code> so they never conflict: <code class="docutils literal notranslate"><span class="pre">sync</span></code> rebuilds them from the merged records after each rebase. A private repository is access control, not encryption.</p>
 </section>
 </section>
+<section id="routing-ideas-to-work-as-it-happens">
+<h2>Routing ideas to work as it happens<a class="headerlink" href="#routing-ideas-to-work-as-it-happens" title="Link to this heading">#</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">ideadump.route</span></code> asks of each piece of recent activity (a ledger, an issue list, a commit log) whether it touches an idea, and returns <em>candidates for an agent to read</em>, never a verdict. The activity comes from an <code class="docutils literal notranslate"><span class="pre">ActivitySource</span></code> you provide (<code class="docutils literal notranslate"><span class="pre">FileListSource</span></code> reads pages of text from disk), the threshold is the <code class="docutils literal notranslate"><span class="pre">accept</span></code> predicate (two shared words by default), and the notice goes to a <code class="docutils literal notranslate"><span class="pre">sink</span></code> you give (<code class="docutils literal notranslate"><span class="pre">append_to_file</span></code> writes a Markdown file); with no sink nothing is sent. See <a class="reference external" href="https://github.com/addaix/ideadump/blob/HEAD/docs/adr/0001-the-router.md"><span class="xref myst">the decision</span></a>.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="kn">from</span><span class="w"> </span><span class="nn">ideadump</span><span class="w"> </span><span class="kn">import</span> <span class="n">FileListSource</span><span class="p">,</span> <span class="n">route</span>
+</span><span data-line="2"><span class="kn">from</span><span class="w"> </span><span class="nn">ideadump.route</span><span class="w"> </span><span class="kn">import</span> <span class="n">append_to_file</span>
+</span><span data-line="3">
+</span><span data-line="4"><span class="n">route</span><span class="p">(</span><span class="n">FileListSource</span><span class="p">([</span><span class="s2">"recent-work.md"</span><span class="p">]),</span> <span class="n">sink</span><span class="o">=</span><span class="n">append_to_file</span><span class="p">(</span><span class="s2">"candidates.md"</span><span class="p">))</span>
+</span></pre></div>
+</div>
+</section>
 <section id="python">
 <h2>Python<a class="headerlink" href="#python" title="Link to this heading">#</a></h2>
 <p>Every verb is a plain function returning a JSON-able dict, and takes the store as <code class="docutils literal notranslate"><span class="pre">files</span></code>, so any <code class="docutils literal notranslate"><span class="pre">MutableMapping</span></code> works (a <code class="docutils literal notranslate"><span class="pre">dict</span></code> in tests, another <code class="docutils literal notranslate"><span class="pre">dol</span></code> store elsewhere):</p>
@@ -187,7 +198,7 @@ data-aria-dark="Switch to auto color mode">
 </section>
 </section>
 
-<p class="epythet-provenance" style="font-size:.8em;opacity:.65;margin-top:2.5em;text-align:right">built 2026-11-23 06:40 UTC from <a href="https://github.com/addaix/ideadump/commit/edac9ffd625f9f613ebcfdc4fdd2dd6bc4afb3f6">edac9ff</a> (main) · ideadump 0.0.4 · <a href="about-this-build.html">about this build</a></p>
+<p class="epythet-provenance" style="font-size:.8em;opacity:.65;margin-top:2.5em;text-align:right">built 2026-12-05 17:04 UTC from <a href="https://github.com/addaix/ideadump/commit/ec097df72ee586d2c064b0bd4ef69480a34067ee">ec097df</a> (main) · ideadump 0.0.5 · <a href="about-this-build.html">about this build</a></p>
         </article><button class="back-to-top" type="button">
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
     <path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8v12z"></path>
@@ -222,7 +233,7 @@ data-aria-dark="Switch to auto color mode">
     </div>
   </div>
 </footer>
-      <script src="_static/documentation_options.js?v=8c5712d9"></script>
+      <script src="_static/documentation_options.js?v=282f96c0"></script>
       <script src="_static/doctools.js?v=fd6eb6e6"></script>
       <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="_static/clipboard.min.js?v=a7894cd8"></script>
