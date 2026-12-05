@@ -2,18 +2,16 @@
 
 # About this build
 
-This documentation was built on **2026-12-05 17:04 UTC** from commit <a href="https://github.com/addaix/ideadump/commit/ec097df72ee586d2c064b0bd4ef69480a34067ee"><code>ec097df</code></a> on branch <code>main</code>, for **ideadump 0.0.5** (from <code>pyproject.toml</code>).
+This documentation was built on **2026-12-05 17:16 UTC** from commit <a href="https://github.com/addaix/ideadump/commit/74aa2511a7444293f788fe2bf63821fa5f28fc6d"><code>74aa251</code></a> on branch <code>main</code>, for **ideadump 0.0.6** (from <code>pyproject.toml</code>).
 
-#### WARNING
-The documentation and the package may be misaligned:
-
-- The documented version (0.0.5) is behind the latest release on PyPI (0.0.6): `pip install ideadump` gives newer code than these docs describe.
+#### NOTE
+Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
 
 ## Source
 
 |                     |                                                                                                                                                        |
 |---------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Commit              | <a href="https://github.com/addaix/ideadump/commit/ec097df72ee586d2c064b0bd4ef69480a34067ee"><code>ec097df72ee586d2c064b0bd4ef69480a34067ee</code></a> |
+| Commit              | <a href="https://github.com/addaix/ideadump/commit/74aa2511a7444293f788fe2bf63821fa5f28fc6d"><code>74aa2511a7444293f788fe2bf63821fa5f28fc6d</code></a> |
 | Branch              | <code>main</code>                                                                                                                                      |
 | Tags at this commit | none                                                                                                                                                   |
 | Working tree        | clean                                                                                                                                                  |
@@ -24,9 +22,9 @@ The documentation and the package may be misaligned:
 |              |                                                                                            |
 |--------------|--------------------------------------------------------------------------------------------|
 | Repository   | <code>addaix/ideadump</code>                                                               |
-| Run          | <a href="https://github.com/addaix/ideadump/actions/runs/47545565287">47545565287</a>      |
+| Run          | <a href="https://github.com/addaix/ideadump/actions/runs/47546730841">47546730841</a>      |
 | Ref          | <code>refs/heads/main</code>                                                               |
-| Event commit | <code>ec097df72ee586d2c064b0bd4ef69480a34067ee</code> (in the history of the built commit) |
+| Event commit | <code>74aa2511a7444293f788fe2bf63821fa5f28fc6d</code> (in the history of the built commit) |
 
 ## Tools
 
@@ -51,13 +49,13 @@ The documentation and the package may be misaligned:
 
 ## Package on PyPI
 
-Latest release: <a href="https://pypi.org/project/ideadump/0.0.6/">0.0.6</a>, newer than the documented version (0.0.5).
+Latest release: <a href="https://pypi.org/project/ideadump/0.0.6/">0.0.6</a>, the same as the documented version.
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/addaix/ideadump && cd ideadump
-git checkout ec097df72ee586d2c064b0bd4ef69480a34067ee
+git checkout 74aa2511a7444293f788fe2bf63821fa5f28fc6d
 pip install "epythet==0.2.26"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```
