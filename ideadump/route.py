@@ -103,9 +103,13 @@ class FileListSource:
             path = path.expanduser()
             try:
                 text = path.read_text(encoding="utf-8")
-                at = _dt.datetime.fromtimestamp(path.stat().st_mtime, _dt.timezone.utc).isoformat()
+                at = _dt.datetime.fromtimestamp(
+                    path.stat().st_mtime, _dt.timezone.utc
+                ).isoformat()
             except OSError as error:
-                raise IdeadumpError(f"cannot read {path}: {error.strerror or error}") from error
+                raise IdeadumpError(
+                    f"cannot read {path}: {error.strerror or error}"
+                ) from error
             if _newer(at, since):
                 yield Activity(text, ref=str(path), at=at)
 
@@ -116,13 +120,19 @@ class Candidate:
 
     activity: Activity
     hits: list[dict] = field(default_factory=list)
-    needs_judgement: bool = True  # always: a lexical or embedding score is not a verdict
+    needs_judgement: bool = (
+        True  # always: a lexical or embedding score is not a verdict
+    )
 
     def render(self) -> str:
-        lines = [f"- {self.activity.ref or '(activity)'}: possibly related ideas (read, then decide)"]
+        lines = [
+            f"- {self.activity.ref or '(activity)'}: possibly related ideas (read, then decide)"
+        ]
         for h in self.hits:
             shared = ", ".join(h["terms"]) or "meaning only"
-            lines.append(f"  - {h.get('title', h['id'])} [{h['id']}] score {h['score']}; shares: {shared}")
+            lines.append(
+                f"  - {h.get('title', h['id'])} [{h['id']}] score {h['score']}; shares: {shared}"
+            )
         return "\n".join(lines)
 
 
@@ -167,9 +177,14 @@ def route(
     """
     clash = {"query", "file", "limit"} & find_kwargs.keys()
     if clash:
-        raise IdeadumpError(f"route sets {sorted(clash)} itself; pass only files, data_dir, scorer, score")
+        raise IdeadumpError(
+            f"route sets {sorted(clash)} itself; pass only files, data_dir, scorer, score"
+        )
     if accept is None:
-        lexical = find_kwargs.get("score") is None and find_kwargs.get("scorer") in (None, "bm25")
+        lexical = find_kwargs.get("score") is None and find_kwargs.get("scorer") in (
+            None,
+            "bm25",
+        )
         accept = shares_enough_words if lexical else (lambda hit: True)
     candidates = []
     delivered = []
@@ -189,7 +204,9 @@ def route(
             delivered += [(activity.ref, digest, h["id"]) for h in hits]
     if candidates and sink is not None:
         sink(candidates)
-        if seen is not None:  # only once the sink took them, so a failed delivery is retried
+        if (
+            seen is not None
+        ):  # only once the sink took them, so a failed delivery is retried
             seen.update(delivered)
     text = "\n".join(c.render() for c in candidates) or "no related ideas"
     return {"candidates": candidates, "text": text}
