@@ -16,6 +16,7 @@ The command line (``ideadump --help``) and the agent skill shipped in
 """
 
 from ideadump.base import IdeadumpError
+from ideadump.route import Activity, FileListSource, route
 from ideadump.store import data_dir, text_files
 from ideadump.sync import sync, sync_init, sync_status
 from ideadump.tools import (
@@ -32,6 +33,8 @@ from ideadump.tools import (
 )
 
 __all__ = [
+    "Activity",
+    "FileListSource",
     "IdeadumpError",
     "TOOLS",
     "add",
@@ -41,6 +44,7 @@ __all__ = [
     "ls",
     "note",
     "reindex",
+    "route",
     "show",
     "sync",
     "sync_init",
