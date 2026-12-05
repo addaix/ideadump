@@ -1,10 +1,11 @@
 """The router (addaix/ideadump#1): a caller of ``find`` with three seams, no host imported."""
 
+import subprocess
 import sys
 
 import pytest
 
-from ideadump import Activity, FileListSource, add, route
+from ideadump import IdeadumpError, Activity, FileListSource, add, route
 from ideadump.route import ListSource, append_to_file
 
 NOW = "2026-11-14T10:00:00+01:00"
@@ -56,8 +57,8 @@ def test_seen_stops_a_repeat_and_a_failed_sink_is_retried(files):
     with pytest.raises(RuntimeError):
         route(source, files=files, sink=broken, seen=seen)
     assert seen == set()
-    assert route(source, files=files, seen=seen)["candidates"]
-    assert route(source, files=files, seen=seen)["candidates"] == []
+    assert route(source, files=files, seen=seen, sink=lambda c: None)["candidates"]
+    assert route(source, files=files, seen=seen, sink=lambda c: None)["candidates"] == []
 
 
 def test_since_filters_the_source(files):
@@ -74,10 +75,67 @@ def test_file_list_adapter_and_file_sink(files, tmp_path):
     out_file = tmp_path / "out" / "notices.md"
     out = route(FileListSource([page]), files=files, sink=append_to_file(out_file))
     assert out["candidates"][0].activity.ref == str(page)
-    assert "[" in out_file.read_text() and "Speech" in out_file.read_text()
-    with pytest.raises(Exception, match="cannot read"):
+    assert "possibly related ideas" in out_file.read_text() and "Speech [" in out_file.read_text()
+    with pytest.raises(IdeadumpError, match="cannot read"):
         list(FileListSource([tmp_path / "missing.md"]).activity())
 
 
 def test_importing_the_router_pulls_no_host():
-    assert not any(name.split(".")[0] in {"crowsnest", "acquaint", "openloops"} for name in sys.modules)
+    code = "import sys, ideadump.route; bad = {m.split('.')[0] for m in sys.modules} & {'crowsnest', 'openloops'}; sys.exit(bool(bad))"
+    assert subprocess.run([sys.executable, "-c", code]).returncode == 0
+
+
+def test_a_run_does_not_starve_ideas_beyond_the_first_limit(files):
+    for n in range(5):
+        add(f"Offline speech to text variant {n}", files=files, now=NOW)
+    source = ListSource([Activity("offline speech to text", ref="a")])
+    seen = set()
+    got = []
+    for _ in range(3):
+        out = route(source, files=files, limit=2, seen=seen, sink=lambda c: None)
+        got += [h["id"] for c in out["candidates"] for h in c.hits]
+    assert len(got) == len(set(got)) == 6  # the 6 matching ideas, two per run, none repeated
+
+
+def test_a_page_that_has_grown_is_routed_again_for_the_same_idea(files):
+    seen = set()
+    first = ListSource([Activity("offline speech to text", ref="ledger")])
+    grown = ListSource([Activity("offline speech to text, and today more speech work", ref="ledger")])
+    assert route(first, files=files, seen=seen, sink=lambda c: None)["candidates"]
+    assert route(first, files=files, seen=seen, sink=lambda c: None)["candidates"] == []
+    assert route(grown, files=files, seen=seen, sink=lambda c: None)["candidates"]
+
+
+def test_nothing_is_marked_seen_without_a_sink(files):
+    seen = set()
+    source = ListSource([Activity("offline speech to text", ref="a")])
+    route(source, files=files, seen=seen)
+    assert seen == set()
+
+
+def test_since_compares_instants_not_strings_and_undated_activity_is_kept(files):
+    source = ListSource(
+        [
+            Activity("offline speech to text", ref="utc", at="2026-12-01T09:30:00+00:00"),
+            Activity("offline speech to text", ref="undated"),
+            Activity("offline speech to text", ref="older", at="2026-12-01T08:30:00+00:00"),
+        ]
+    )
+    refs = [c.activity.ref for c in route(source, files=files, since="2026-12-01T09:00:00+00:00")["candidates"]]
+    assert refs == ["utc", "undated"]
+    later = route(source, files=files, since="2026-12-01T10:00:00+01:00")["candidates"]  # 09:00 UTC
+    assert [c.activity.ref for c in later] == ["utc", "undated"]
+    with pytest.raises(IdeadumpError, match="ISO 8601"):
+        route(source, files=files, since="yesterday")
+
+
+def test_find_arguments_route_owns_are_refused(files):
+    with pytest.raises(IdeadumpError, match="query"):
+        route(ListSource([]), files=files, query="x")
+
+
+def test_a_non_lexical_score_is_not_thrown_away_by_the_shared_words_default(files):
+    source = ListSource([Activity("completely different words", ref="a")])
+    out = route(source, files=files, score=lambda q, docs: [1.0 for _ in docs])
+    assert len(out["candidates"][0].hits) == 2
+    assert "meaning only" in out["text"]

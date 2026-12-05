@@ -11,9 +11,9 @@ Status: accepted (decided as recommended). Issue: addaix/ideadump#1.
 A new module `ideadump.route` with one function, `route(source, *, since, accept, limit, sink, seen, **find_kwargs)`. It calls `find` for each activity and changes nothing in `find`.
 
 - **What is happening**: a `Protocol`, `ActivitySource.activity(since=) -> Iterable[Activity]`. Shipped adapters: `FileListSource` (pages of text on disk) and `ListSource` (in memory). A host writes its own adapter in its own repository; this one holds none.
-- **Threshold and judgement**: `accept`, a predicate on one hit, defaulting to "shares at least two words" (a lexical score alone is chance). Whatever passes is returned as a `Candidate` with `needs_judgement=True` and rendered as "read, then decide". The router never concludes that an idea is relevant and never interrupts on a score.
+- **Threshold and judgement**: `accept`, a predicate on one hit, defaulting to "shares at least two words" (a lexical score alone is chance); with a non-lexical scorer, whose hits may share no words, every positive hit is kept. Whatever passes is returned as a `Candidate` with `needs_judgement=True` and rendered as "read, then decide". The router never concludes that an idea is relevant and never interrupts on a score.
 - **Where the notice goes**: `sink`, a callable on the candidate list. None by default: `route` returns the candidates and sends nothing. `append_to_file` is the one shipped sink, so a reading agent can pick the notices up from a file. A sink should deliver to a reader that judges, not to a person.
-- **Repeats**: `seen`, a set the caller keeps of `(activity ref, idea id)` pairs, updated only after the sink took them, so a failed delivery is retried.
+- **Repeats**: `seen`, a set the caller keeps of `(activity ref, digest of its text, idea id)` triples, updated only after a sink took them, so a failed delivery is retried and a ledger that has grown is routed again.
 
 ## Not decided here
 
