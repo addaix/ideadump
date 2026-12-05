@@ -46,6 +46,17 @@ ideadump sync-status
 
 The git work is [acquaint](https://github.com/thorwhalen/acquaint)'s guarded sync: it refuses a repository that is not private, and a pre-push hook re-checks the remote and its visibility on every push. `sync-init` adopts an existing ideas folder (and refuses one that is a checkout of another repository); on a second machine, clone the repository into the data folder first. Generated pages are marked in `.gitattributes` so they never conflict: `sync` rebuilds them from the merged records after each rebase. A private repository is access control, not encryption.
 
+## Routing ideas to work as it happens
+
+`ideadump.route` asks of each piece of recent activity (a ledger, an issue list, a commit log) whether it touches an idea, and returns *candidates for an agent to read*, never a verdict. The activity comes from an `ActivitySource` you provide (`FileListSource` reads pages of text from disk), the threshold is the `accept` predicate (two shared words by default), and the notice goes to a `sink` you give (`append_to_file` writes a Markdown file); with no sink nothing is sent. See [the decision](docs/adr/0001-the-router.md).
+
+```python
+from ideadump import FileListSource, route
+from ideadump.route import append_to_file
+
+route(FileListSource(["recent-work.md"]), sink=append_to_file("candidates.md"))
+```
+
 ## Python
 
 Every verb is a plain function returning a JSON-able dict, and takes the store as `files`, so any `MutableMapping` works (a `dict` in tests, another `dol` store elsewhere):
