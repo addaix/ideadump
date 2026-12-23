@@ -66,7 +66,7 @@ Bases: [`Exception`](https://docs.python.org/3/builtins/exceptions.html#Exceptio
 
 An error whose message says what to do next.
 
-### ideadump.add(words, , title=None, summary=None, tags=None, source=None, status='new', files=None, data_dir=None, now=None)
+### ideadump.add(words, `*`, title=None, summary=None, tags=None, source=None, status='new', files=None, data_dir=None, now=None)
 
 Capture an idea: the owner’s words verbatim, plus an optional title, summary and tags.
 
@@ -84,7 +84,7 @@ The data root: the argument, else `$IDEADUMP_DATA_DIR`, else the user data folde
 * **Return type:**
   [`Path`](https://docs.python.org/3/library/pathlib.html#pathlib.Path)
 
-### ideadump.find(query=None, , file=None, limit=10, files=None, data_dir=None, score=None, scorer=None)
+### ideadump.find(query=None, `*`, file=None, limit=10, files=None, data_dir=None, score=None, scorer=None)
 
 Ideas related to a query, best first: a few words, or a page of text in `file`.
 
@@ -101,21 +101,21 @@ Each hit lists the words it shares with the query, so a weak match is visible.
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
-### ideadump.link(idea, other, , why=None, files=None, data_dir=None, now=None)
+### ideadump.link(idea, other, `*`, why=None, files=None, data_dir=None, now=None)
 
 Relate two ideas, both ways, with an optional one-line reason.
 
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
-### ideadump.ls(, tag=None, status=None, limit=50, files=None, data_dir=None)
+### ideadump.ls(`*`, tag=None, status=None, limit=50, files=None, data_dir=None)
 
 The ideas, newest first, optionally only those with a tag or a status.
 
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
-### ideadump.note(idea, , text=None, file=None, depth='light', title=None, files=None, data_dir=None, now=None)
+### ideadump.note(idea, `*`, text=None, file=None, depth='light', title=None, files=None, data_dir=None, now=None)
 
 Attach a research note (Markdown) to an idea, from `text` or a `file` path.
 
@@ -125,14 +125,14 @@ Notes are never overwritten: a second note the same day gets its own file.
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
-### ideadump.reindex(, files=None, data_dir=None)
+### ideadump.reindex(`*`, files=None, data_dir=None)
 
 Regenerate every idea page and the root index from the records.
 
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
-### ideadump.route(source, , since=None, accept=None, limit=3, sink=None, seen=None, \*\*find_kwargs)
+### ideadump.route(source, `*`, since=None, accept=None, limit=3, sink=None, seen=None, \*\*find_kwargs)
 
 Candidates among the ideas for each activity of `source`; nothing is sent without a `sink`.
 
@@ -149,14 +149,14 @@ are never deduplicated. `find_kwargs` (`files`, `data_dir`, `scorer`,
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
-### ideadump.show(idea, , files=None, data_dir=None)
+### ideadump.show(idea, `*`, files=None, data_dir=None)
 
 One idea: its record, and the text of its page (words, summary, research, links).
 
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
-### ideadump.sync(, message=None, data_dir=None)
+### ideadump.sync(`*`, message=None, data_dir=None)
 
 Commit every change in the data root, rebase onto the remote, push (no-op when not a git checkout).
 
@@ -166,7 +166,7 @@ regenerated from the merged records and pushed again if they changed.
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
-### ideadump.sync_init(repo, , dry_run=False, data_dir=None)
+### ideadump.sync_init(repo, `*`, dry_run=False, data_dir=None)
 
 Make the data root a checkout of the private GitHub repository `repo` (owner/name).
 
@@ -177,7 +177,7 @@ is already a checkout of a different repository is refused.
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
-### ideadump.sync_status(, data_dir=None)
+### ideadump.sync_status(`*`, data_dir=None)
 
 Whether the data root is synced, to which repository, and what is uncommitted.
 
@@ -193,7 +193,7 @@ Folders are made on write and never on read; a delete is permanent.
 * **Return type:**
   [`MutableMapping`](https://docs.python.org/3/library/collections.abc.html#collections.abc.MutableMapping)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]
 
-### ideadump.update(idea, , title=None, summary=None, tags=None, add_tags=None, status=None, files=None, data_dir=None, now=None)
+### ideadump.update(idea, `*`, title=None, summary=None, tags=None, add_tags=None, status=None, files=None, data_dir=None, now=None)
 
 Change an idea’s title, summary, status, or tags (`tags` replaces, `add_tags` adds).
 
@@ -202,7 +202,7 @@ The owner’s words are never edited; the id never changes.
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
-### ideadump.where(, data_dir=None)
+### ideadump.where(`*`, data_dir=None)
 
 Where the ideas are stored, and whether that folder is synced to a git repository.
 

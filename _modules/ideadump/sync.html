@@ -141,164 +141,177 @@ data-aria-dark="Switch to auto color mode">
 </span><span data-line="20">
 </span><span data-line="21"><span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
 </span><span data-line="22">
-</span><span data-line="23"><span class="kn">import</span><span class="w"> </span><span class="nn">re</span>
-</span><span data-line="24"><span class="kn">import</span><span class="w"> </span><span class="nn">subprocess</span>
-</span><span data-line="25"><span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
-</span><span data-line="26"><span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span>
-</span><span data-line="27">
-</span><span data-line="28"><span class="kn">from</span><span class="w"> </span><span class="nn">ideadump.base</span><span class="w"> </span><span class="kn">import</span> <span class="n">IdeadumpError</span>
-</span><span data-line="29"><span class="kn">from</span><span class="w"> </span><span class="nn">ideadump.store</span><span class="w"> </span><span class="kn">import</span> <span class="n">data_dir</span> <span class="k">as</span> <span class="n">_data_dir</span>
-</span><span data-line="30"><span class="kn">from</span><span class="w"> </span><span class="nn">ideadump.store</span><span class="w"> </span><span class="kn">import</span> <span class="n">writing</span>
-</span><span data-line="31">
-</span><span data-line="32"><span class="n">__all__</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"sync"</span><span class="p">,</span> <span class="s2">"sync_init"</span><span class="p">,</span> <span class="s2">"sync_status"</span><span class="p">]</span>
-</span><span data-line="33">
-</span><span data-line="34"><span class="c1">#: The pages are regenerated from the records, so a conflict in one is never real:</span>
-</span><span data-line="35"><span class="c1">#: git keeps either side and ``sync`` regenerates them after the rebase.</span>
-</span><span data-line="36"><span class="n">_MERGE_DRIVER</span> <span class="o">=</span> <span class="s2">"ideadump-generated"</span>
-</span><span data-line="37"><span class="n">_ATTRIBUTES</span> <span class="o">=</span> <span class="p">(</span>
-</span><span data-line="38">    <span class="sa">f</span><span class="s2">"README.md merge=</span><span class="si">{</span><span class="n">_MERGE_DRIVER</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>
-</span><span data-line="39">    <span class="sa">f</span><span class="s2">"ideas/*/README.md merge=</span><span class="si">{</span><span class="n">_MERGE_DRIVER</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>
-</span><span data-line="40"><span class="p">)</span>
-</span><span data-line="41"><span class="n">_IGNORED</span> <span class="o">=</span> <span class="p">(</span><span class="s2">".ideadump.lock"</span><span class="p">,)</span>
-</span><span data-line="42"><span class="n">_EXTRA_HINT</span> <span class="o">=</span> <span class="p">(</span>
-</span><span data-line="43">    <span class="s2">"syncing to a git repository needs the `git` extra: pip install 'ideadump[git]'"</span>
-</span><span data-line="44"><span class="p">)</span>
-</span><span data-line="45">
+</span><span data-line="23"><span class="kn">import</span><span class="w"> </span><span class="nn">inspect</span>
+</span><span data-line="24"><span class="kn">import</span><span class="w"> </span><span class="nn">re</span>
+</span><span data-line="25"><span class="kn">import</span><span class="w"> </span><span class="nn">subprocess</span>
+</span><span data-line="26"><span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+</span><span data-line="27"><span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span>
+</span><span data-line="28">
+</span><span data-line="29"><span class="kn">from</span><span class="w"> </span><span class="nn">ideadump.base</span><span class="w"> </span><span class="kn">import</span> <span class="n">IdeadumpError</span>
+</span><span data-line="30"><span class="kn">from</span><span class="w"> </span><span class="nn">ideadump.store</span><span class="w"> </span><span class="kn">import</span> <span class="n">data_dir</span> <span class="k">as</span> <span class="n">_data_dir</span>
+</span><span data-line="31"><span class="kn">from</span><span class="w"> </span><span class="nn">ideadump.store</span><span class="w"> </span><span class="kn">import</span> <span class="n">writing</span>
+</span><span data-line="32">
+</span><span data-line="33"><span class="n">__all__</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"sync"</span><span class="p">,</span> <span class="s2">"sync_init"</span><span class="p">,</span> <span class="s2">"sync_status"</span><span class="p">]</span>
+</span><span data-line="34">
+</span><span data-line="35"><span class="c1">#: The pages are regenerated from the records, so a conflict in one is never real:</span>
+</span><span data-line="36"><span class="c1">#: git keeps either side and ``sync`` regenerates them after the rebase.</span>
+</span><span data-line="37"><span class="n">_MERGE_DRIVER</span> <span class="o">=</span> <span class="s2">"ideadump-generated"</span>
+</span><span data-line="38"><span class="n">_ATTRIBUTES</span> <span class="o">=</span> <span class="p">(</span>
+</span><span data-line="39">    <span class="sa">f</span><span class="s2">"README.md merge=</span><span class="si">{</span><span class="n">_MERGE_DRIVER</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>
+</span><span data-line="40">    <span class="sa">f</span><span class="s2">"ideas/*/README.md merge=</span><span class="si">{</span><span class="n">_MERGE_DRIVER</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>
+</span><span data-line="41"><span class="p">)</span>
+</span><span data-line="42"><span class="n">_IGNORED</span> <span class="o">=</span> <span class="p">(</span><span class="s2">".ideadump.lock"</span><span class="p">,)</span>
+</span><span data-line="43"><span class="n">_EXTRA_HINT</span> <span class="o">=</span> <span class="p">(</span>
+</span><span data-line="44">    <span class="s2">"syncing to a git repository needs the `git` extra: pip install 'ideadump[git]'"</span>
+</span><span data-line="45"><span class="p">)</span>
 </span><span data-line="46">
-</span><span data-line="47"><span class="k">def</span><span class="w"> </span><span class="nf">_backend</span><span class="p">():</span>
-</span><span data-line="48">    <span class="k">try</span><span class="p">:</span>
-</span><span data-line="49">        <span class="kn">from</span><span class="w"> </span><span class="nn">acquaint</span><span class="w"> </span><span class="kn">import</span> <span class="n">sync</span> <span class="k">as</span> <span class="n">backend</span>
-</span><span data-line="50">        <span class="kn">from</span><span class="w"> </span><span class="nn">acquaint.store</span><span class="w"> </span><span class="kn">import</span> <span class="n">AcquaintError</span>
-</span><span data-line="51">    <span class="k">except</span> <span class="ne">ImportError</span> <span class="k">as</span> <span class="n">error</span><span class="p">:</span>  <span class="c1"># pragma: no cover - depends on the environment</span>
-</span><span data-line="52">        <span class="k">raise</span> <span class="n">IdeadumpError</span><span class="p">(</span><span class="n">_EXTRA_HINT</span><span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="nn">error</span>
-</span><span data-line="53">    <span class="k">return</span> <span class="n">backend</span><span class="p">,</span> <span class="n">AcquaintError</span>
-</span><span data-line="54">
+</span><span data-line="47">
+</span><span data-line="48"><span class="k">def</span><span class="w"> </span><span class="nf">_backend</span><span class="p">():</span>
+</span><span data-line="49">    <span class="k">try</span><span class="p">:</span>
+</span><span data-line="50">        <span class="kn">from</span><span class="w"> </span><span class="nn">acquaint</span><span class="w"> </span><span class="kn">import</span> <span class="n">sync</span> <span class="k">as</span> <span class="n">backend</span>
+</span><span data-line="51">        <span class="kn">from</span><span class="w"> </span><span class="nn">acquaint.store</span><span class="w"> </span><span class="kn">import</span> <span class="n">AcquaintError</span>
+</span><span data-line="52">    <span class="k">except</span> <span class="ne">ImportError</span> <span class="k">as</span> <span class="n">error</span><span class="p">:</span>  <span class="c1"># pragma: no cover - depends on the environment</span>
+</span><span data-line="53">        <span class="k">raise</span> <span class="n">IdeadumpError</span><span class="p">(</span><span class="n">_EXTRA_HINT</span><span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="nn">error</span>
+</span><span data-line="54">    <span class="k">return</span> <span class="n">backend</span><span class="p">,</span> <span class="n">AcquaintError</span>
 </span><span data-line="55">
-</span><span data-line="56"><span class="k">def</span><span class="w"> </span><span class="nf">_translate</span><span class="p">(</span><span class="n">message</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-</span><span data-line="57"><span class="w">    </span><span class="sd">"""acquaint's messages name its own commands; spell them as ideadump's.</span>
-</span><span data-line="58">
-</span><span data-line="59"><span class="sd">    &gt;&gt;&gt; _translate("run `acquaint sync init --repo a/b --existing-only` first")</span>
-</span><span data-line="60"><span class="sd">    'run `ideadump sync-init a/b` first'</span>
-</span><span data-line="61"><span class="sd">    &gt;&gt;&gt; _translate("then run `acquaint sync push`")</span>
-</span><span data-line="62"><span class="sd">    'then run `ideadump sync`'</span>
-</span><span data-line="63"><span class="sd">    """</span>
-</span><span data-line="64">    <span class="n">message</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">sub</span><span class="p">(</span>
-</span><span data-line="65">        <span class="sa">r</span><span class="s2">"acquaint sync init(?: --repo)? (\S+?)(?: --existing-only)?(?=`|\s|$)"</span><span class="p">,</span>
-</span><span data-line="66">        <span class="sa">r</span><span class="s2">"ideadump sync-init \1"</span><span class="p">,</span>
-</span><span data-line="67">        <span class="n">message</span><span class="p">,</span>
-</span><span data-line="68">    <span class="p">)</span>
-</span><span data-line="69">    <span class="n">message</span> <span class="o">=</span> <span class="n">message</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s2">"acquaint sync init --repo"</span><span class="p">,</span> <span class="s2">"ideadump sync-init"</span><span class="p">)</span>
-</span><span data-line="70">    <span class="k">return</span> <span class="n">message</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s2">"acquaint sync push"</span><span class="p">,</span> <span class="s2">"ideadump sync"</span><span class="p">)</span>
-</span><span data-line="71">
+</span><span data-line="56">
+</span><span data-line="57"><span class="k">def</span><span class="w"> </span><span class="nf">_translate</span><span class="p">(</span><span class="n">message</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+</span><span data-line="58"><span class="w">    </span><span class="sd">"""acquaint's messages name its own commands; spell them as ideadump's.</span>
+</span><span data-line="59">
+</span><span data-line="60"><span class="sd">    &gt;&gt;&gt; _translate("run `acquaint sync init --repo a/b --existing-only` first")</span>
+</span><span data-line="61"><span class="sd">    'run `ideadump sync-init a/b` first'</span>
+</span><span data-line="62"><span class="sd">    &gt;&gt;&gt; _translate("then run `acquaint sync push`")</span>
+</span><span data-line="63"><span class="sd">    'then run `ideadump sync`'</span>
+</span><span data-line="64"><span class="sd">    """</span>
+</span><span data-line="65">    <span class="n">message</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">sub</span><span class="p">(</span>
+</span><span data-line="66">        <span class="sa">r</span><span class="s2">"acquaint sync init(?: --repo)? (\S+?)(?: --existing-only)?(?=`|\s|$)"</span><span class="p">,</span>
+</span><span data-line="67">        <span class="sa">r</span><span class="s2">"ideadump sync-init \1"</span><span class="p">,</span>
+</span><span data-line="68">        <span class="n">message</span><span class="p">,</span>
+</span><span data-line="69">    <span class="p">)</span>
+</span><span data-line="70">    <span class="n">message</span> <span class="o">=</span> <span class="n">message</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s2">"acquaint sync init --repo"</span><span class="p">,</span> <span class="s2">"ideadump sync-init"</span><span class="p">)</span>
+</span><span data-line="71">    <span class="k">return</span> <span class="n">message</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s2">"acquaint sync push"</span><span class="p">,</span> <span class="s2">"ideadump sync"</span><span class="p">)</span>
 </span><span data-line="72">
-</span><span data-line="73"><span class="k">def</span><span class="w"> </span><span class="nf">_call</span><span class="p">(</span><span class="n">func_name</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="o">*</span><span class="n">args</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
-</span><span data-line="74">    <span class="n">backend</span><span class="p">,</span> <span class="n">backend_error</span> <span class="o">=</span> <span class="n">_backend</span><span class="p">()</span>
-</span><span data-line="75">    <span class="k">try</span><span class="p">:</span>
-</span><span data-line="76">        <span class="k">return</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">backend</span><span class="p">,</span> <span class="n">func_name</span><span class="p">)(</span><span class="o">*</span><span class="n">args</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
-</span><span data-line="77">    <span class="k">except</span> <span class="n">backend_error</span> <span class="k">as</span> <span class="n">error</span><span class="p">:</span>
-</span><span data-line="78">        <span class="k">raise</span> <span class="n">IdeadumpError</span><span class="p">(</span><span class="n">_translate</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">error</span><span class="p">)))</span> <span class="kn">from</span><span class="w"> </span><span class="nn">error</span>
-</span><span data-line="79">
+</span><span data-line="73">
+</span><span data-line="74"><span class="k">def</span><span class="w"> </span><span class="nf">_call</span><span class="p">(</span><span class="n">func_name</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="o">*</span><span class="n">args</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
+</span><span data-line="75">    <span class="n">backend</span><span class="p">,</span> <span class="n">backend_error</span> <span class="o">=</span> <span class="n">_backend</span><span class="p">()</span>
+</span><span data-line="76">    <span class="k">try</span><span class="p">:</span>
+</span><span data-line="77">        <span class="k">return</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">backend</span><span class="p">,</span> <span class="n">func_name</span><span class="p">)(</span><span class="o">*</span><span class="n">args</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
+</span><span data-line="78">    <span class="k">except</span> <span class="n">backend_error</span> <span class="k">as</span> <span class="n">error</span><span class="p">:</span>
+</span><span data-line="79">        <span class="k">raise</span> <span class="n">IdeadumpError</span><span class="p">(</span><span class="n">_translate</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">error</span><span class="p">)))</span> <span class="kn">from</span><span class="w"> </span><span class="nn">error</span>
 </span><span data-line="80">
-</span><span data-line="81"><span class="k">def</span><span class="w"> </span><span class="nf">_append_lines</span><span class="p">(</span><span class="n">path</span><span class="p">:</span> <span class="n">Path</span><span class="p">,</span> <span class="n">lines</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="o">...</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-</span><span data-line="82">    <span class="n">existing</span> <span class="o">=</span> <span class="n">path</span><span class="o">.</span><span class="n">read_text</span><span class="p">(</span><span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">)</span> <span class="k">if</span> <span class="n">path</span><span class="o">.</span><span class="n">exists</span><span class="p">()</span> <span class="k">else</span> <span class="s2">""</span>
-</span><span data-line="83">    <span class="n">missing</span> <span class="o">=</span> <span class="p">[</span><span class="n">line</span> <span class="k">for</span> <span class="n">line</span> <span class="ow">in</span> <span class="n">lines</span> <span class="k">if</span> <span class="n">line</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">existing</span><span class="o">.</span><span class="n">splitlines</span><span class="p">()]</span>
-</span><span data-line="84">    <span class="k">if</span> <span class="n">missing</span><span class="p">:</span>
-</span><span data-line="85">        <span class="n">prefix</span> <span class="o">=</span> <span class="s2">""</span> <span class="k">if</span> <span class="ow">not</span> <span class="n">existing</span> <span class="ow">or</span> <span class="n">existing</span><span class="o">.</span><span class="n">endswith</span><span class="p">(</span><span class="s2">"</span><span class="se">\n</span><span class="s2">"</span><span class="p">)</span> <span class="k">else</span> <span class="s2">"</span><span class="se">\n</span><span class="s2">"</span>
-</span><span data-line="86">        <span class="n">path</span><span class="o">.</span><span class="n">write_text</span><span class="p">(</span><span class="n">existing</span> <span class="o">+</span> <span class="n">prefix</span> <span class="o">+</span> <span class="s2">"</span><span class="se">\n</span><span class="s2">"</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">missing</span><span class="p">)</span> <span class="o">+</span> <span class="s2">"</span><span class="se">\n</span><span class="s2">"</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">)</span>
-</span><span data-line="87">
-</span><span data-line="88">
-</span><span data-line="89"><span class="k">def</span><span class="w"> </span><span class="nf">_prepare</span><span class="p">(</span><span class="n">root</span><span class="p">:</span> <span class="n">Path</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-</span><span data-line="90"><span class="w">    </span><span class="sd">"""Idempotently mark the generated pages as never conflicting, and ignore the lock file."""</span>
-</span><span data-line="91">    <span class="n">_append_lines</span><span class="p">(</span><span class="n">root</span> <span class="o">/</span> <span class="s2">".gitattributes"</span><span class="p">,</span> <span class="n">_ATTRIBUTES</span><span class="p">)</span>
-</span><span data-line="92">    <span class="n">_append_lines</span><span class="p">(</span><span class="n">root</span> <span class="o">/</span> <span class="s2">".gitignore"</span><span class="p">,</span> <span class="n">_IGNORED</span><span class="p">)</span>
-</span><span data-line="93">    <span class="n">subprocess</span><span class="o">.</span><span class="n">run</span><span class="p">(</span>
-</span><span data-line="94">        <span class="p">[</span><span class="s2">"git"</span><span class="p">,</span> <span class="s2">"config"</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"merge.</span><span class="si">{</span><span class="n">_MERGE_DRIVER</span><span class="si">}</span><span class="s2">.driver"</span><span class="p">,</span> <span class="s2">"true"</span><span class="p">],</span>
-</span><span data-line="95">        <span class="n">cwd</span><span class="o">=</span><span class="n">root</span><span class="p">,</span>
-</span><span data-line="96">        <span class="n">check</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
-</span><span data-line="97">        <span class="n">capture_output</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
-</span><span data-line="98">    <span class="p">)</span>
-</span><span data-line="99">
+</span><span data-line="81">
+</span><span data-line="82"><span class="k">def</span><span class="w"> </span><span class="nf">_push</span><span class="p">(</span><span class="n">root</span><span class="p">:</span> <span class="n">Path</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">message</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
+</span><span data-line="83"><span class="w">    </span><span class="sd">"""Commit every change and push it.</span>
+</span><span data-line="84">
+</span><span data-line="85"><span class="sd">    ``everything``: acquaint otherwise refuses a message that does not name each record</span>
+</span><span data-line="86"><span class="sd">    committed. Its first versions have neither that check nor the argument.</span>
+</span><span data-line="87"><span class="sd">    """</span>
+</span><span data-line="88">    <span class="n">backend</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">_backend</span><span class="p">()</span>
+</span><span data-line="89">    <span class="n">takes_everything</span> <span class="o">=</span> <span class="s2">"everything"</span> <span class="ow">in</span> <span class="n">inspect</span><span class="o">.</span><span class="n">signature</span><span class="p">(</span><span class="n">backend</span><span class="o">.</span><span class="n">push</span><span class="p">)</span><span class="o">.</span><span class="n">parameters</span>
+</span><span data-line="90">    <span class="n">kwargs</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"everything"</span><span class="p">:</span> <span class="kc">True</span><span class="p">}</span> <span class="k">if</span> <span class="n">takes_everything</span> <span class="k">else</span> <span class="p">{}</span>
+</span><span data-line="91">    <span class="k">return</span> <span class="n">_call</span><span class="p">(</span><span class="s2">"push"</span><span class="p">,</span> <span class="n">root</span><span class="p">,</span> <span class="n">message</span><span class="o">=</span><span class="n">message</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
+</span><span data-line="92">
+</span><span data-line="93">
+</span><span data-line="94"><span class="k">def</span><span class="w"> </span><span class="nf">_append_lines</span><span class="p">(</span><span class="n">path</span><span class="p">:</span> <span class="n">Path</span><span class="p">,</span> <span class="n">lines</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="o">...</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="95">    <span class="n">existing</span> <span class="o">=</span> <span class="n">path</span><span class="o">.</span><span class="n">read_text</span><span class="p">(</span><span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">)</span> <span class="k">if</span> <span class="n">path</span><span class="o">.</span><span class="n">exists</span><span class="p">()</span> <span class="k">else</span> <span class="s2">""</span>
+</span><span data-line="96">    <span class="n">missing</span> <span class="o">=</span> <span class="p">[</span><span class="n">line</span> <span class="k">for</span> <span class="n">line</span> <span class="ow">in</span> <span class="n">lines</span> <span class="k">if</span> <span class="n">line</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">existing</span><span class="o">.</span><span class="n">splitlines</span><span class="p">()]</span>
+</span><span data-line="97">    <span class="k">if</span> <span class="n">missing</span><span class="p">:</span>
+</span><span data-line="98">        <span class="n">prefix</span> <span class="o">=</span> <span class="s2">""</span> <span class="k">if</span> <span class="ow">not</span> <span class="n">existing</span> <span class="ow">or</span> <span class="n">existing</span><span class="o">.</span><span class="n">endswith</span><span class="p">(</span><span class="s2">"</span><span class="se">\n</span><span class="s2">"</span><span class="p">)</span> <span class="k">else</span> <span class="s2">"</span><span class="se">\n</span><span class="s2">"</span>
+</span><span data-line="99">        <span class="n">path</span><span class="o">.</span><span class="n">write_text</span><span class="p">(</span><span class="n">existing</span> <span class="o">+</span> <span class="n">prefix</span> <span class="o">+</span> <span class="s2">"</span><span class="se">\n</span><span class="s2">"</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">missing</span><span class="p">)</span> <span class="o">+</span> <span class="s2">"</span><span class="se">\n</span><span class="s2">"</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">)</span>
 </span><span data-line="100">
-</span><span data-line="101"><span class="k">def</span><span class="w"> </span><span class="nf">_check_records</span><span class="p">(</span><span class="n">root</span><span class="p">:</span> <span class="n">Path</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-</span><span data-line="102">    <span class="kn">from</span><span class="w"> </span><span class="nn">ideadump.store</span><span class="w"> </span><span class="kn">import</span> <span class="n">text_files</span>
-</span><span data-line="103">    <span class="kn">from</span><span class="w"> </span><span class="nn">ideadump.tools</span><span class="w"> </span><span class="kn">import</span> <span class="n">_records</span>
-</span><span data-line="104">
-</span><span data-line="105">    <span class="n">_records</span><span class="p">(</span><span class="n">text_files</span><span class="p">(</span><span class="n">root</span><span class="p">))</span>  <span class="c1"># raises, naming the file, if one does not parse</span>
-</span><span data-line="106">
-</span><span data-line="107">
+</span><span data-line="101">
+</span><span data-line="102"><span class="k">def</span><span class="w"> </span><span class="nf">_prepare</span><span class="p">(</span><span class="n">root</span><span class="p">:</span> <span class="n">Path</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="103"><span class="w">    </span><span class="sd">"""Idempotently mark the generated pages as never conflicting, and ignore the lock file."""</span>
+</span><span data-line="104">    <span class="n">_append_lines</span><span class="p">(</span><span class="n">root</span> <span class="o">/</span> <span class="s2">".gitattributes"</span><span class="p">,</span> <span class="n">_ATTRIBUTES</span><span class="p">)</span>
+</span><span data-line="105">    <span class="n">_append_lines</span><span class="p">(</span><span class="n">root</span> <span class="o">/</span> <span class="s2">".gitignore"</span><span class="p">,</span> <span class="n">_IGNORED</span><span class="p">)</span>
+</span><span data-line="106">    <span class="n">subprocess</span><span class="o">.</span><span class="n">run</span><span class="p">(</span>
+</span><span data-line="107">        <span class="p">[</span><span class="s2">"git"</span><span class="p">,</span> <span class="s2">"config"</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"merge.</span><span class="si">{</span><span class="n">_MERGE_DRIVER</span><span class="si">}</span><span class="s2">.driver"</span><span class="p">,</span> <span class="s2">"true"</span><span class="p">],</span>
+</span><span data-line="108">        <span class="n">cwd</span><span class="o">=</span><span class="n">root</span><span class="p">,</span>
+</span><span data-line="109">        <span class="n">check</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+</span><span data-line="110">        <span class="n">capture_output</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+</span><span data-line="111">    <span class="p">)</span>
+</span><span data-line="112">
+</span><span data-line="113">
+</span><span data-line="114"><span class="k">def</span><span class="w"> </span><span class="nf">_check_records</span><span class="p">(</span><span class="n">root</span><span class="p">:</span> <span class="n">Path</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="115">    <span class="kn">from</span><span class="w"> </span><span class="nn">ideadump.store</span><span class="w"> </span><span class="kn">import</span> <span class="n">text_files</span>
+</span><span data-line="116">    <span class="kn">from</span><span class="w"> </span><span class="nn">ideadump.tools</span><span class="w"> </span><span class="kn">import</span> <span class="n">_records</span>
+</span><span data-line="117">
+</span><span data-line="118">    <span class="n">_records</span><span class="p">(</span><span class="n">text_files</span><span class="p">(</span><span class="n">root</span><span class="p">))</span>  <span class="c1"># raises, naming the file, if one does not parse</span>
+</span><span data-line="119">
+</span><span data-line="120">
 <div class="viewcode-block" id="sync_init">
 <a class="viewcode-back" href="../../_autosummary/ideadump.html#ideadump.sync_init">[docs]</a>
-</span><span data-line="108"><span class="k">def</span><span class="w"> </span><span class="nf">sync_init</span><span class="p">(</span><span class="n">repo</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">dry_run</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span> <span class="n">data_dir</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
-</span><span data-line="109"><span class="w">    </span><span class="sd">"""Make the data root a checkout of the private GitHub repository ``repo`` (owner/name).</span>
-</span><span data-line="110">
-</span><span data-line="111"><span class="sd">    Creates the repository, private, when it does not exist; refuses one that is not</span>
-</span><span data-line="112"><span class="sd">    private. An existing ideas folder is adopted (committed and pushed); a folder that</span>
-</span><span data-line="113"><span class="sd">    is already a checkout of a different repository is refused.</span>
-</span><span data-line="114"><span class="sd">    """</span>
-</span><span data-line="115">    <span class="n">root</span> <span class="o">=</span> <span class="n">_data_dir</span><span class="p">(</span><span class="n">data_dir</span><span class="p">)</span>
-</span><span data-line="116">    <span class="n">result</span> <span class="o">=</span> <span class="n">_call</span><span class="p">(</span><span class="s2">"init"</span><span class="p">,</span> <span class="n">root</span><span class="p">,</span> <span class="n">repo</span><span class="p">,</span> <span class="n">dry_run</span><span class="o">=</span><span class="n">dry_run</span><span class="p">)</span>
-</span><span data-line="117">    <span class="n">plan</span> <span class="o">=</span> <span class="n">result</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"plan"</span><span class="p">)</span>
-</span><span data-line="118">    <span class="k">if</span> <span class="n">plan</span><span class="p">:</span>
-</span><span data-line="119">        <span class="k">return</span> <span class="p">{</span><span class="o">**</span><span class="n">result</span><span class="p">,</span> <span class="s2">"text"</span><span class="p">:</span> <span class="s2">"would:</span><span class="se">\n</span><span class="s2">- "</span> <span class="o">+</span> <span class="s2">"</span><span class="se">\n</span><span class="s2">- "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">plan</span><span class="p">)}</span>
-</span><span data-line="120">    <span class="n">_prepare</span><span class="p">(</span><span class="n">root</span><span class="p">)</span>
-</span><span data-line="121">    <span class="n">_call</span><span class="p">(</span><span class="s2">"push"</span><span class="p">,</span> <span class="n">root</span><span class="p">,</span> <span class="n">message</span><span class="o">=</span><span class="s2">"ideadump: generated pages never conflict"</span><span class="p">)</span>
-</span><span data-line="122">    <span class="k">return</span> <span class="p">{</span>
-</span><span data-line="123">        <span class="o">**</span><span class="n">result</span><span class="p">,</span>
-</span><span data-line="124">        <span class="s2">"text"</span><span class="p">:</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">root</span><span class="si">}</span><span class="s2"> is now a checkout of </span><span class="si">{</span><span class="n">repo</span><span class="si">}</span><span class="s2"> (private); `ideadump sync` pushes"</span><span class="p">,</span>
-</span><span data-line="125">    <span class="p">}</span></div>
+</span><span data-line="121"><span class="k">def</span><span class="w"> </span><span class="nf">sync_init</span><span class="p">(</span><span class="n">repo</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">dry_run</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span> <span class="n">data_dir</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
+</span><span data-line="122"><span class="w">    </span><span class="sd">"""Make the data root a checkout of the private GitHub repository ``repo`` (owner/name).</span>
+</span><span data-line="123">
+</span><span data-line="124"><span class="sd">    Creates the repository, private, when it does not exist; refuses one that is not</span>
+</span><span data-line="125"><span class="sd">    private. An existing ideas folder is adopted (committed and pushed); a folder that</span>
+</span><span data-line="126"><span class="sd">    is already a checkout of a different repository is refused.</span>
+</span><span data-line="127"><span class="sd">    """</span>
+</span><span data-line="128">    <span class="n">root</span> <span class="o">=</span> <span class="n">_data_dir</span><span class="p">(</span><span class="n">data_dir</span><span class="p">)</span>
+</span><span data-line="129">    <span class="n">result</span> <span class="o">=</span> <span class="n">_call</span><span class="p">(</span><span class="s2">"init"</span><span class="p">,</span> <span class="n">root</span><span class="p">,</span> <span class="n">repo</span><span class="p">,</span> <span class="n">dry_run</span><span class="o">=</span><span class="n">dry_run</span><span class="p">)</span>
+</span><span data-line="130">    <span class="n">plan</span> <span class="o">=</span> <span class="n">result</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"plan"</span><span class="p">)</span>
+</span><span data-line="131">    <span class="k">if</span> <span class="n">plan</span><span class="p">:</span>
+</span><span data-line="132">        <span class="k">return</span> <span class="p">{</span><span class="o">**</span><span class="n">result</span><span class="p">,</span> <span class="s2">"text"</span><span class="p">:</span> <span class="s2">"would:</span><span class="se">\n</span><span class="s2">- "</span> <span class="o">+</span> <span class="s2">"</span><span class="se">\n</span><span class="s2">- "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">plan</span><span class="p">)}</span>
+</span><span data-line="133">    <span class="n">_prepare</span><span class="p">(</span><span class="n">root</span><span class="p">)</span>
+</span><span data-line="134">    <span class="n">_push</span><span class="p">(</span><span class="n">root</span><span class="p">,</span> <span class="n">message</span><span class="o">=</span><span class="s2">"ideadump: generated pages never conflict"</span><span class="p">)</span>
+</span><span data-line="135">    <span class="k">return</span> <span class="p">{</span>
+</span><span data-line="136">        <span class="o">**</span><span class="n">result</span><span class="p">,</span>
+</span><span data-line="137">        <span class="s2">"text"</span><span class="p">:</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">root</span><span class="si">}</span><span class="s2"> is now a checkout of </span><span class="si">{</span><span class="n">repo</span><span class="si">}</span><span class="s2"> (private); `ideadump sync` pushes"</span><span class="p">,</span>
+</span><span data-line="138">    <span class="p">}</span></div>
 
-</span><span data-line="126">
-</span><span data-line="127">
+</span><span data-line="139">
+</span><span data-line="140">
 <div class="viewcode-block" id="sync">
 <a class="viewcode-back" href="../../_autosummary/ideadump.html#ideadump.sync">[docs]</a>
-</span><span data-line="128"><span class="k">def</span><span class="w"> </span><span class="nf">sync</span><span class="p">(</span><span class="o">*</span><span class="p">,</span> <span class="n">message</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">data_dir</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
-</span><span data-line="129"><span class="w">    </span><span class="sd">"""Commit every change in the data root, rebase onto the remote, push (no-op when not a git checkout).</span>
-</span><span data-line="130">
-</span><span data-line="131"><span class="sd">    Refuses while any record does not parse. After the rebase the pages are</span>
-</span><span data-line="132"><span class="sd">    regenerated from the merged records and pushed again if they changed.</span>
-</span><span data-line="133"><span class="sd">    """</span>
-</span><span data-line="134">    <span class="n">root</span> <span class="o">=</span> <span class="n">_data_dir</span><span class="p">(</span><span class="n">data_dir</span><span class="p">)</span>
-</span><span data-line="135">    <span class="k">if</span> <span class="ow">not</span> <span class="p">(</span><span class="n">root</span> <span class="o">/</span> <span class="s2">".git"</span><span class="p">)</span><span class="o">.</span><span class="n">exists</span><span class="p">():</span>
-</span><span data-line="136">        <span class="k">return</span> <span class="p">{</span>
-</span><span data-line="137">            <span class="s2">"synced"</span><span class="p">:</span> <span class="kc">False</span><span class="p">,</span>
-</span><span data-line="138">            <span class="s2">"text"</span><span class="p">:</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">root</span><span class="si">}</span><span class="s2"> is local only (not a git checkout); `ideadump sync-init &lt;owner&gt;/&lt;name&gt;` sets that up"</span><span class="p">,</span>
-</span><span data-line="139">        <span class="p">}</span>
-</span><span data-line="140">    <span class="kn">from</span><span class="w"> </span><span class="nn">ideadump.tools</span><span class="w"> </span><span class="kn">import</span> <span class="n">reindex</span>
-</span><span data-line="141">
-</span><span data-line="142">    <span class="k">with</span> <span class="n">writing</span><span class="p">(</span><span class="kc">None</span><span class="p">,</span> <span class="n">data_dir_</span><span class="o">=</span><span class="n">root</span><span class="p">):</span>
-</span><span data-line="143">        <span class="n">_check_records</span><span class="p">(</span><span class="n">root</span><span class="p">)</span>
-</span><span data-line="144">        <span class="n">_prepare</span><span class="p">(</span><span class="n">root</span><span class="p">)</span>
-</span><span data-line="145">        <span class="k">try</span><span class="p">:</span>
-</span><span data-line="146">            <span class="n">pushed</span> <span class="o">=</span> <span class="n">_call</span><span class="p">(</span><span class="s2">"push"</span><span class="p">,</span> <span class="n">root</span><span class="p">,</span> <span class="n">message</span><span class="o">=</span><span class="n">message</span> <span class="ow">or</span> <span class="s2">"ideadump: sync"</span><span class="p">)</span>
-</span><span data-line="147">        <span class="k">except</span> <span class="n">IdeadumpError</span> <span class="k">as</span> <span class="n">error</span><span class="p">:</span>
-</span><span data-line="148">            <span class="k">raise</span> <span class="n">IdeadumpError</span><span class="p">(</span>
-</span><span data-line="149">                <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">error</span><span class="si">}</span><span class="s2">. If a rebase stopped on a conflict, resolve it in </span><span class="si">{</span><span class="n">root</span><span class="si">}</span><span class="s2"> "</span>
-</span><span data-line="150">                <span class="s2">"(`git status`; keep the record you want in idea.json), "</span>
-</span><span data-line="151">                <span class="s2">"`git rebase --continue`, then `ideadump sync`"</span>
-</span><span data-line="152">            <span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="nn">error</span>
-</span><span data-line="153">    <span class="n">reindex</span><span class="p">(</span><span class="n">data_dir</span><span class="o">=</span><span class="n">root</span><span class="p">)</span>
-</span><span data-line="154">    <span class="k">with</span> <span class="n">writing</span><span class="p">(</span><span class="kc">None</span><span class="p">,</span> <span class="n">data_dir_</span><span class="o">=</span><span class="n">root</span><span class="p">):</span>
-</span><span data-line="155">        <span class="n">again</span> <span class="o">=</span> <span class="n">_call</span><span class="p">(</span><span class="s2">"push"</span><span class="p">,</span> <span class="n">root</span><span class="p">,</span> <span class="n">message</span><span class="o">=</span><span class="s2">"ideadump: regenerate pages"</span><span class="p">)</span>
-</span><span data-line="156">    <span class="n">changed</span> <span class="o">=</span> <span class="n">pushed</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"changed_files"</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span> <span class="o">+</span> <span class="n">again</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"changed_files"</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>
-</span><span data-line="157">    <span class="n">text</span> <span class="o">=</span> <span class="p">(</span>
-</span><span data-line="158">        <span class="sa">f</span><span class="s2">"synced </span><span class="si">{</span><span class="n">changed</span><span class="si">}</span><span class="s2"> changed files with </span><span class="si">{</span><span class="n">pushed</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'repo'</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span>
-</span><span data-line="159">        <span class="k">if</span> <span class="n">pushed</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"pushed"</span><span class="p">)</span>
-</span><span data-line="160">        <span class="k">else</span> <span class="n">pushed</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"note"</span><span class="p">,</span> <span class="s2">"nothing to push"</span><span class="p">)</span>
-</span><span data-line="161">    <span class="p">)</span>
-</span><span data-line="162">    <span class="k">return</span> <span class="p">{</span><span class="s2">"synced"</span><span class="p">:</span> <span class="kc">True</span><span class="p">,</span> <span class="s2">"push"</span><span class="p">:</span> <span class="n">pushed</span><span class="p">,</span> <span class="s2">"text"</span><span class="p">:</span> <span class="n">text</span><span class="p">}</span></div>
+</span><span data-line="141"><span class="k">def</span><span class="w"> </span><span class="nf">sync</span><span class="p">(</span><span class="o">*</span><span class="p">,</span> <span class="n">message</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">data_dir</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
+</span><span data-line="142"><span class="w">    </span><span class="sd">"""Commit every change in the data root, rebase onto the remote, push (no-op when not a git checkout).</span>
+</span><span data-line="143">
+</span><span data-line="144"><span class="sd">    Refuses while any record does not parse. After the rebase the pages are</span>
+</span><span data-line="145"><span class="sd">    regenerated from the merged records and pushed again if they changed.</span>
+</span><span data-line="146"><span class="sd">    """</span>
+</span><span data-line="147">    <span class="n">root</span> <span class="o">=</span> <span class="n">_data_dir</span><span class="p">(</span><span class="n">data_dir</span><span class="p">)</span>
+</span><span data-line="148">    <span class="k">if</span> <span class="ow">not</span> <span class="p">(</span><span class="n">root</span> <span class="o">/</span> <span class="s2">".git"</span><span class="p">)</span><span class="o">.</span><span class="n">exists</span><span class="p">():</span>
+</span><span data-line="149">        <span class="k">return</span> <span class="p">{</span>
+</span><span data-line="150">            <span class="s2">"synced"</span><span class="p">:</span> <span class="kc">False</span><span class="p">,</span>
+</span><span data-line="151">            <span class="s2">"text"</span><span class="p">:</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">root</span><span class="si">}</span><span class="s2"> is local only (not a git checkout); `ideadump sync-init &lt;owner&gt;/&lt;name&gt;` sets that up"</span><span class="p">,</span>
+</span><span data-line="152">        <span class="p">}</span>
+</span><span data-line="153">    <span class="kn">from</span><span class="w"> </span><span class="nn">ideadump.tools</span><span class="w"> </span><span class="kn">import</span> <span class="n">reindex</span>
+</span><span data-line="154">
+</span><span data-line="155">    <span class="k">with</span> <span class="n">writing</span><span class="p">(</span><span class="kc">None</span><span class="p">,</span> <span class="n">data_dir_</span><span class="o">=</span><span class="n">root</span><span class="p">):</span>
+</span><span data-line="156">        <span class="n">_check_records</span><span class="p">(</span><span class="n">root</span><span class="p">)</span>
+</span><span data-line="157">        <span class="n">_prepare</span><span class="p">(</span><span class="n">root</span><span class="p">)</span>
+</span><span data-line="158">        <span class="k">try</span><span class="p">:</span>
+</span><span data-line="159">            <span class="n">pushed</span> <span class="o">=</span> <span class="n">_push</span><span class="p">(</span><span class="n">root</span><span class="p">,</span> <span class="n">message</span><span class="o">=</span><span class="n">message</span> <span class="ow">or</span> <span class="s2">"ideadump: sync"</span><span class="p">)</span>
+</span><span data-line="160">        <span class="k">except</span> <span class="n">IdeadumpError</span> <span class="k">as</span> <span class="n">error</span><span class="p">:</span>
+</span><span data-line="161">            <span class="k">raise</span> <span class="n">IdeadumpError</span><span class="p">(</span>
+</span><span data-line="162">                <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">error</span><span class="si">}</span><span class="s2">. If a rebase stopped on a conflict, resolve it in </span><span class="si">{</span><span class="n">root</span><span class="si">}</span><span class="s2"> "</span>
+</span><span data-line="163">                <span class="s2">"(`git status`; keep the record you want in idea.json), "</span>
+</span><span data-line="164">                <span class="s2">"`git rebase --continue`, then `ideadump sync`"</span>
+</span><span data-line="165">            <span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="nn">error</span>
+</span><span data-line="166">    <span class="n">reindex</span><span class="p">(</span><span class="n">data_dir</span><span class="o">=</span><span class="n">root</span><span class="p">)</span>
+</span><span data-line="167">    <span class="k">with</span> <span class="n">writing</span><span class="p">(</span><span class="kc">None</span><span class="p">,</span> <span class="n">data_dir_</span><span class="o">=</span><span class="n">root</span><span class="p">):</span>
+</span><span data-line="168">        <span class="n">again</span> <span class="o">=</span> <span class="n">_push</span><span class="p">(</span><span class="n">root</span><span class="p">,</span> <span class="n">message</span><span class="o">=</span><span class="s2">"ideadump: regenerate pages"</span><span class="p">)</span>
+</span><span data-line="169">    <span class="n">changed</span> <span class="o">=</span> <span class="n">pushed</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"changed_files"</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span> <span class="o">+</span> <span class="n">again</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"changed_files"</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>
+</span><span data-line="170">    <span class="n">text</span> <span class="o">=</span> <span class="p">(</span>
+</span><span data-line="171">        <span class="sa">f</span><span class="s2">"synced </span><span class="si">{</span><span class="n">changed</span><span class="si">}</span><span class="s2"> changed files with </span><span class="si">{</span><span class="n">pushed</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'repo'</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span>
+</span><span data-line="172">        <span class="k">if</span> <span class="n">pushed</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"pushed"</span><span class="p">)</span>
+</span><span data-line="173">        <span class="k">else</span> <span class="n">pushed</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"note"</span><span class="p">,</span> <span class="s2">"nothing to push"</span><span class="p">)</span>
+</span><span data-line="174">    <span class="p">)</span>
+</span><span data-line="175">    <span class="k">return</span> <span class="p">{</span><span class="s2">"synced"</span><span class="p">:</span> <span class="kc">True</span><span class="p">,</span> <span class="s2">"push"</span><span class="p">:</span> <span class="n">pushed</span><span class="p">,</span> <span class="s2">"text"</span><span class="p">:</span> <span class="n">text</span><span class="p">}</span></div>
 
-</span><span data-line="163">
-</span><span data-line="164">
+</span><span data-line="176">
+</span><span data-line="177">
 <div class="viewcode-block" id="sync_status">
 <a class="viewcode-back" href="../../_autosummary/ideadump.html#ideadump.sync_status">[docs]</a>
-</span><span data-line="165"><span class="k">def</span><span class="w"> </span><span class="nf">sync_status</span><span class="p">(</span><span class="o">*</span><span class="p">,</span> <span class="n">data_dir</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
-</span><span data-line="166"><span class="w">    </span><span class="sd">"""Whether the data root is synced, to which repository, and what is uncommitted."""</span>
-</span><span data-line="167">    <span class="n">root</span> <span class="o">=</span> <span class="n">_data_dir</span><span class="p">(</span><span class="n">data_dir</span><span class="p">)</span>
-</span><span data-line="168">    <span class="k">if</span> <span class="ow">not</span> <span class="p">(</span><span class="n">root</span> <span class="o">/</span> <span class="s2">".git"</span><span class="p">)</span><span class="o">.</span><span class="n">exists</span><span class="p">():</span>
-</span><span data-line="169">        <span class="k">return</span> <span class="p">{</span><span class="s2">"synced"</span><span class="p">:</span> <span class="kc">False</span><span class="p">,</span> <span class="s2">"root"</span><span class="p">:</span> <span class="nb">str</span><span class="p">(</span><span class="n">root</span><span class="p">),</span> <span class="s2">"text"</span><span class="p">:</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">root</span><span class="si">}</span><span class="s2">: local only"</span><span class="p">}</span>
-</span><span data-line="170">    <span class="n">result</span> <span class="o">=</span> <span class="n">_call</span><span class="p">(</span><span class="s2">"status"</span><span class="p">,</span> <span class="n">root</span><span class="p">)</span>
-</span><span data-line="171">    <span class="n">text</span> <span class="o">=</span> <span class="s2">"</span><span class="se">\n</span><span class="s2">"</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">k</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">v</span><span class="si">}</span><span class="s2">"</span> <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">result</span><span class="o">.</span><span class="n">items</span><span class="p">()</span> <span class="k">if</span> <span class="n">k</span> <span class="o">!=</span> <span class="s2">"text"</span><span class="p">)</span>
-</span><span data-line="172">    <span class="k">return</span> <span class="p">{</span><span class="o">**</span><span class="n">result</span><span class="p">,</span> <span class="s2">"text"</span><span class="p">:</span> <span class="n">text</span><span class="p">}</span></div>
+</span><span data-line="178"><span class="k">def</span><span class="w"> </span><span class="nf">sync_status</span><span class="p">(</span><span class="o">*</span><span class="p">,</span> <span class="n">data_dir</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
+</span><span data-line="179"><span class="w">    </span><span class="sd">"""Whether the data root is synced, to which repository, and what is uncommitted."""</span>
+</span><span data-line="180">    <span class="n">root</span> <span class="o">=</span> <span class="n">_data_dir</span><span class="p">(</span><span class="n">data_dir</span><span class="p">)</span>
+</span><span data-line="181">    <span class="k">if</span> <span class="ow">not</span> <span class="p">(</span><span class="n">root</span> <span class="o">/</span> <span class="s2">".git"</span><span class="p">)</span><span class="o">.</span><span class="n">exists</span><span class="p">():</span>
+</span><span data-line="182">        <span class="k">return</span> <span class="p">{</span><span class="s2">"synced"</span><span class="p">:</span> <span class="kc">False</span><span class="p">,</span> <span class="s2">"root"</span><span class="p">:</span> <span class="nb">str</span><span class="p">(</span><span class="n">root</span><span class="p">),</span> <span class="s2">"text"</span><span class="p">:</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">root</span><span class="si">}</span><span class="s2">: local only"</span><span class="p">}</span>
+</span><span data-line="183">    <span class="n">result</span> <span class="o">=</span> <span class="n">_call</span><span class="p">(</span><span class="s2">"status"</span><span class="p">,</span> <span class="n">root</span><span class="p">)</span>
+</span><span data-line="184">    <span class="n">text</span> <span class="o">=</span> <span class="s2">"</span><span class="se">\n</span><span class="s2">"</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">k</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">v</span><span class="si">}</span><span class="s2">"</span> <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">result</span><span class="o">.</span><span class="n">items</span><span class="p">()</span> <span class="k">if</span> <span class="n">k</span> <span class="o">!=</span> <span class="s2">"text"</span><span class="p">)</span>
+</span><span data-line="185">    <span class="k">return</span> <span class="p">{</span><span class="o">**</span><span class="n">result</span><span class="p">,</span> <span class="s2">"text"</span><span class="p">:</span> <span class="n">text</span><span class="p">}</span></div>
 
 </span></pre></div>
         </article><button class="back-to-top" type="button">
@@ -327,7 +340,7 @@ data-aria-dark="Switch to auto color mode">
     </div>
   </div>
 </footer>
-      <script src="../../_static/documentation_options.js?v=1fd71caa"></script>
+      <script src="../../_static/documentation_options.js?v=bbaf98b3"></script>
       <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>

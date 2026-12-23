@@ -35,7 +35,7 @@ rendering, which the command line prints.
 | [`where`](#ideadump.tools.where)(\*[, data_dir])                              | Where the ideas are stored, and whether that folder is synced to a git repository.       |
 | [`without`](#ideadump.tools.without)(func[, hidden])                            | The same verb with `hidden` parameters removed from its signature (for the CLI).         |
 
-### ideadump.tools.add(words, , title=None, summary=None, tags=None, source=None, status='new', files=None, data_dir=None, now=None)
+### ideadump.tools.add(words, `*`, title=None, summary=None, tags=None, source=None, status='new', files=None, data_dir=None, now=None)
 
 Capture an idea: the owner’s words verbatim, plus an optional title, summary and tags.
 
@@ -46,7 +46,7 @@ captured (a session name, “phone”). Returns the new id.
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
-### ideadump.tools.find(query=None, , file=None, limit=10, files=None, data_dir=None, score=None, scorer=None)
+### ideadump.tools.find(query=None, `*`, file=None, limit=10, files=None, data_dir=None, score=None, scorer=None)
 
 Ideas related to a query, best first: a few words, or a page of text in `file`.
 
@@ -63,21 +63,21 @@ Each hit lists the words it shares with the query, so a weak match is visible.
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
-### ideadump.tools.link(idea, other, , why=None, files=None, data_dir=None, now=None)
+### ideadump.tools.link(idea, other, `*`, why=None, files=None, data_dir=None, now=None)
 
 Relate two ideas, both ways, with an optional one-line reason.
 
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
-### ideadump.tools.ls(, tag=None, status=None, limit=50, files=None, data_dir=None)
+### ideadump.tools.ls(`*`, tag=None, status=None, limit=50, files=None, data_dir=None)
 
 The ideas, newest first, optionally only those with a tag or a status.
 
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
-### ideadump.tools.note(idea, , text=None, file=None, depth='light', title=None, files=None, data_dir=None, now=None)
+### ideadump.tools.note(idea, `*`, text=None, file=None, depth='light', title=None, files=None, data_dir=None, now=None)
 
 Attach a research note (Markdown) to an idea, from `text` or a `file` path.
 
@@ -87,21 +87,21 @@ Notes are never overwritten: a second note the same day gets its own file.
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
-### ideadump.tools.reindex(, files=None, data_dir=None)
+### ideadump.tools.reindex(`*`, files=None, data_dir=None)
 
 Regenerate every idea page and the root index from the records.
 
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
-### ideadump.tools.show(idea, , files=None, data_dir=None)
+### ideadump.tools.show(idea, `*`, files=None, data_dir=None)
 
 One idea: its record, and the text of its page (words, summary, research, links).
 
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
-### ideadump.tools.update(idea, , title=None, summary=None, tags=None, add_tags=None, status=None, files=None, data_dir=None, now=None)
+### ideadump.tools.update(idea, `*`, title=None, summary=None, tags=None, add_tags=None, status=None, files=None, data_dir=None, now=None)
 
 Change an idea’s title, summary, status, or tags (`tags` replaces, `add_tags` adds).
 
@@ -110,7 +110,7 @@ The owner’s words are never edited; the id never changes.
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
-### ideadump.tools.where(, data_dir=None)
+### ideadump.tools.where(`*`, data_dir=None)
 
 Where the ideas are stored, and whether that folder is synced to a git repository.
 

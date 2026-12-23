@@ -21,7 +21,7 @@ semantic scorer backed by the fleet’s `ir` search.
 | [`bm25`](#ideadump.search.bm25)(query, docs, \*[, k1, b])        | BM25 score of each document for `query` (query terms counted once each).       |
 | [`rank`](#ideadump.search.rank)(query, docs, \*[, limit, score]) | The ids of `docs` that match `query`, best first, with score and shared terms. |
 
-### ideadump.search.bm25(query, docs, , k1=1.5, b=0.75)
+### ideadump.search.bm25(query, docs, `*`, k1=1.5, b=0.75)
 
 BM25 score of each document for `query` (query terms counted once each).
 

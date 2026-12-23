@@ -40,7 +40,7 @@ The environment variable that selects the scorer when none is passed.
 
 Names with a fixed meaning; any other string is taken as an `ir` embedder (a model name).
 
-### ideadump.semantic.hybrid_scorer(embedder='default', , weight=0.5, cosine_floor=0.2)
+### ideadump.semantic.hybrid_scorer(embedder='default', `*`, weight=0.5, cosine_floor=0.2)
 
 A `score(query, docs)` blending BM25 with `ir`-embedding cosine similarity.
 

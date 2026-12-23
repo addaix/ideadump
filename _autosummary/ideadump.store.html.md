@@ -34,7 +34,7 @@ The data root: the argument, else `$IDEADUMP_DATA_DIR`, else the user data folde
 * **Return type:**
   [`Path`](https://docs.python.org/3/library/pathlib.html#pathlib.Path)
 
-### ideadump.store.resolve_files(files=None, , data_dir_=None)
+### ideadump.store.resolve_files(files=None, `*`, data_dir_=None)
 
 `files` if given, else the text store over the data root.
 
@@ -50,7 +50,7 @@ Folders are made on write and never on read; a delete is permanent.
 * **Return type:**
   [`MutableMapping`](https://docs.python.org/3/library/collections.abc.html#collections.abc.MutableMapping)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]
 
-### ideadump.store.writing(files=None, , data_dir_=None, timeout=30.0)
+### ideadump.store.writing(files=None, `*`, data_dir_=None, timeout=30.0)
 
 The store, held exclusively while a verb reads, changes and rewrites it.
 

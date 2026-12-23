@@ -28,7 +28,7 @@ True
 * **Return type:**
   [`datetime`](https://docs.python.org/3/library/datetime.html#datetime.datetime)
 
-### ideadump.render.idea_page(record, , titles=None)
+### ideadump.render.idea_page(record, `*`, titles=None)
 
 The page of one idea: the owner’s words, the summary, research and links.
 
