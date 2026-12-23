@@ -20,6 +20,7 @@ every push. It is an optional dependency: ``pip install ideadump[git]``.
 
 from __future__ import annotations
 
+import inspect
 import re
 import subprocess
 from pathlib import Path
@@ -78,6 +79,18 @@ def _call(func_name: str, *args, **kwargs) -> dict:
         raise IdeadumpError(_translate(str(error))) from error
 
 
+def _push(root: Path, *, message: str) -> dict:
+    """Commit every change and push it.
+
+    ``everything``: acquaint otherwise refuses a message that does not name each record
+    committed. Its first versions have neither that check nor the argument.
+    """
+    backend, _ = _backend()
+    takes_everything = "everything" in inspect.signature(backend.push).parameters
+    kwargs = {"everything": True} if takes_everything else {}
+    return _call("push", root, message=message, **kwargs)
+
+
 def _append_lines(path: Path, lines: tuple[str, ...]) -> None:
     existing = path.read_text(encoding="utf-8") if path.exists() else ""
     missing = [line for line in lines if line not in existing.splitlines()]
@@ -118,7 +131,7 @@ def sync_init(repo: str, *, dry_run: bool = False, data_dir: Any = None) -> dict
     if plan:
         return {**result, "text": "would:\n- " + "\n- ".join(plan)}
     _prepare(root)
-    _call("push", root, message="ideadump: generated pages never conflict")
+    _push(root, message="ideadump: generated pages never conflict")
     return {
         **result,
         "text": f"{root} is now a checkout of {repo} (private); `ideadump sync` pushes",
@@ -143,7 +156,7 @@ def sync(*, message: str | None = None, data_dir: Any = None) -> dict:
         _check_records(root)
         _prepare(root)
         try:
-            pushed = _call("push", root, message=message or "ideadump: sync")
+            pushed = _push(root, message=message or "ideadump: sync")
         except IdeadumpError as error:
             raise IdeadumpError(
                 f"{error}. If a rebase stopped on a conflict, resolve it in {root} "
@@ -152,7 +165,7 @@ def sync(*, message: str | None = None, data_dir: Any = None) -> dict:
             ) from error
     reindex(data_dir=root)
     with writing(None, data_dir_=root):
-        again = _call("push", root, message="ideadump: regenerate pages")
+        again = _push(root, message="ideadump: regenerate pages")
     changed = pushed.get("changed_files", 0) + again.get("changed_files", 0)
     text = (
         f"synced {changed} changed files with {pushed.get('repo')}"
