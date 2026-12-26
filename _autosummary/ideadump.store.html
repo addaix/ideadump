@@ -208,9 +208,10 @@ itself does not change.</p>
 <dd><p>The store, held exclusively while a verb reads, changes and rewrites it.</p>
 <p>Several sessions may capture ideas at the same moment; each write verb reads every
 record, picks a free id, and rewrites the index, so two of them interleaving would
-lose an idea. For the default folder store this takes a lock file in the data root
-(created exclusively, so it works on every platform); a store passed in by the
-caller is the caller’s to serialise.</p>
+lose an idea. For the default folder store this takes an operating-system lock on a
+file in the data root: it lasts for as long as its holder runs, however long that
+is, and ends with it, so nobody has to guess whether it is still in use. It is not
+re-entrant. A store passed in by the caller is the caller’s to serialise.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Iterator" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">Iterator</span></code></a>[<a class="reference external" href="https://docs.python.org/3/library/collections.abc.html#collections.abc.MutableMapping" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">MutableMapping</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a>, <a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a>]]</span></p>
@@ -260,7 +261,7 @@ caller is the caller’s to serialise.</p>
     </div>
   </div>
 </footer>
-      <script src="../_static/documentation_options.js?v=bbaf98b3"></script>
+      <script src="../_static/documentation_options.js?v=53b53b71"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../_static/clipboard.min.js?v=a7894cd8"></script>

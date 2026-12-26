@@ -1,4 +1,4 @@
-> built 2026-12-23 17:35 UTC from fdd862e (main) · ideadump 0.0.7. Details: build_info.json
+> built 2026-12-26 03:21 UTC from 6d1fb5a (main) · ideadump 0.0.8. Details: build_info.json
 
 # index.html.md
 
@@ -623,9 +623,10 @@ The store, held exclusively while a verb reads, changes and rewrites it.
 
 Several sessions may capture ideas at the same moment; each write verb reads every
 record, picks a free id, and rewrites the index, so two of them interleaving would
-lose an idea. For the default folder store this takes a lock file in the data root
-(created exclusively, so it works on every platform); a store passed in by the
-caller is the caller’s to serialise.
+lose an idea. For the default folder store this takes an operating-system lock on a
+file in the data root: it lasts for as long as its holder runs, however long that
+is, and ends with it, so nobody has to guess whether it is still in use. It is not
+re-entrant. A store passed in by the caller is the caller’s to serialise.
 
 * **Return type:**
   [`Iterator`](https://docs.python.org/3/library/collections.abc.html#collections.abc.Iterator)[[`MutableMapping`](https://docs.python.org/3/library/collections.abc.html#collections.abc.MutableMapping)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]]
@@ -809,7 +810,7 @@ This site publishes the same documentation in forms that fit an agent’s contex
 
 # About this build
 
-This documentation was built on **2026-12-23 17:35 UTC** from commit fdd862e on branch main, for **ideadump 0.0.7** (from pyproject.toml).
+This documentation was built on **2026-12-26 03:21 UTC** from commit 6d1fb5a on branch main, for **ideadump 0.0.8** (from pyproject.toml).
 
 #### NOTE
 Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
@@ -818,7 +819,7 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 |                     |                                          |
 |---------------------|------------------------------------------|
-| Commit              | fdd862ed4e46eef3a75a9f0477d3ad2c01eb2927 |
+| Commit              | 6d1fb5a88e131252d893d644049f55bb77e6ffea |
 | Branch              | main                                     |
 | Tags at this commit | none                                     |
 | Working tree        | clean                                    |
@@ -829,9 +830,9 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 |              |                                                                               |
 |--------------|-------------------------------------------------------------------------------|
 | Repository   | addaix/ideadump                                                               |
-| Run          | 51395219774                                                                   |
+| Run          | 51889588515                                                                   |
 | Ref          | refs/heads/main                                                               |
-| Event commit | fdd862ed4e46eef3a75a9f0477d3ad2c01eb2927 (in the history of the built commit) |
+| Event commit | 6d1fb5a88e131252d893d644049f55bb77e6ffea (in the history of the built commit) |
 
 ## Tools
 
@@ -856,13 +857,13 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 ## Package on PyPI
 
-Latest release: 0.0.7, the same as the documented version.
+Latest release: 0.0.8, the same as the documented version.
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/addaix/ideadump && cd ideadump
-git checkout fdd862ed4e46eef3a75a9f0477d3ad2c01eb2927
+git checkout 6d1fb5a88e131252d893d644049f55bb77e6ffea
 pip install "epythet==0.2.32"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```

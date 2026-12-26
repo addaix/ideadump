@@ -1,6 +1,6 @@
 # About this build
 
-This documentation was built on **2026-12-23 17:35 UTC** from commit fdd862e on branch main, for **ideadump 0.0.7** (from pyproject.toml).
+This documentation was built on **2026-12-26 03:21 UTC** from commit 6d1fb5a on branch main, for **ideadump 0.0.8** (from pyproject.toml).
 
 #### NOTE
 Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
@@ -9,7 +9,7 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 |                     |                                          |
 |---------------------|------------------------------------------|
-| Commit              | fdd862ed4e46eef3a75a9f0477d3ad2c01eb2927 |
+| Commit              | 6d1fb5a88e131252d893d644049f55bb77e6ffea |
 | Branch              | main                                     |
 | Tags at this commit | none                                     |
 | Working tree        | clean                                    |
@@ -20,9 +20,9 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 |              |                                                                               |
 |--------------|-------------------------------------------------------------------------------|
 | Repository   | addaix/ideadump                                                               |
-| Run          | 51395219774                                                                   |
+| Run          | 51889588515                                                                   |
 | Ref          | refs/heads/main                                                               |
-| Event commit | fdd862ed4e46eef3a75a9f0477d3ad2c01eb2927 (in the history of the built commit) |
+| Event commit | 6d1fb5a88e131252d893d644049f55bb77e6ffea (in the history of the built commit) |
 
 ## Tools
 
@@ -47,13 +47,13 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 ## Package on PyPI
 
-Latest release: 0.0.7, the same as the documented version.
+Latest release: 0.0.8, the same as the documented version.
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/addaix/ideadump && cd ideadump
-git checkout fdd862ed4e46eef3a75a9f0477d3ad2c01eb2927
+git checkout 6d1fb5a88e131252d893d644049f55bb77e6ffea
 pip install "epythet==0.2.32"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```

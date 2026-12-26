@@ -14,7 +14,7 @@
 - [ideadump.store](_autosummary/ideadump.store.html.md): Where ideas live: a MutableMapping of /-separated path to text.
 - [ideadump.tools](_autosummary/ideadump.tools.html.md): The verbs: plain functions, JSON-able arguments in, JSON-able dicts out.
 - [For AI agents](ai-agents.html.md): ideadump ships artifacts for coding agents alongside its code. This page lists
-- [About this build](about-this-build.html.md): This documentation was built on 2026-12-23 17:35 UTC from commit fdd862e on branch main, for ideadum...
+- [About this build](about-this-build.html.md): This documentation was built on 2026-12-26 03:21 UTC from commit 6d1fb5a on branch main, for ideadum...
 
 ## Optional
 

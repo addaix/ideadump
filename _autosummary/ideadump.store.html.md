@@ -56,9 +56,10 @@ The store, held exclusively while a verb reads, changes and rewrites it.
 
 Several sessions may capture ideas at the same moment; each write verb reads every
 record, picks a free id, and rewrites the index, so two of them interleaving would
-lose an idea. For the default folder store this takes a lock file in the data root
-(created exclusively, so it works on every platform); a store passed in by the
-caller is the caller’s to serialise.
+lose an idea. For the default folder store this takes an operating-system lock on a
+file in the data root: it lasts for as long as its holder runs, however long that
+is, and ends with it, so nobody has to guess whether it is still in use. It is not
+re-entrant. A store passed in by the caller is the caller’s to serialise.
 
 * **Return type:**
   [`Iterator`](https://docs.python.org/3/library/collections.abc.html#collections.abc.Iterator)[[`MutableMapping`](https://docs.python.org/3/library/collections.abc.html#collections.abc.MutableMapping)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]]

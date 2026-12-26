@@ -142,7 +142,7 @@ data-aria-dark="Switch to auto color mode">
 </span><span data-line="21"><span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
 </span><span data-line="22"><span class="kn">import</span><span class="w"> </span><span class="nn">time</span>
 </span><span data-line="23"><span class="kn">from</span><span class="w"> </span><span class="nn">collections.abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">Iterator</span><span class="p">,</span> <span class="n">MutableMapping</span>
-</span><span data-line="24"><span class="kn">from</span><span class="w"> </span><span class="nn">contextlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">contextmanager</span>
+</span><span data-line="24"><span class="kn">from</span><span class="w"> </span><span class="nn">contextlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">contextmanager</span><span class="p">,</span> <span class="n">suppress</span>
 </span><span data-line="25"><span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
 </span><span data-line="26"><span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span>
 </span><span data-line="27">
@@ -207,46 +207,46 @@ data-aria-dark="Switch to auto color mode">
 </span><span data-line="77">
 </span><span data-line="78"><span class="n">_LOCK_FILE</span> <span class="o">=</span> <span class="s2">".ideadump.lock"</span>
 </span><span data-line="79"><span class="n">_LOCK_TIMEOUT</span> <span class="o">=</span> <span class="mf">30.0</span>  <span class="c1"># seconds to wait for another writer</span>
-</span><span data-line="80"><span class="n">_LOCK_STALE</span> <span class="o">=</span> <span class="mf">120.0</span>  <span class="c1"># a lock older than this was left by a crashed process</span>
-</span><span data-line="81"><span class="n">_LOCK_POLL</span> <span class="o">=</span> <span class="mf">0.05</span>
+</span><span data-line="80"><span class="n">_LOCK_POLL</span> <span class="o">=</span> <span class="mf">0.05</span>
+</span><span data-line="81">
 </span><span data-line="82">
-</span><span data-line="83">
-</span><span data-line="84"><span class="n">ALLOW_WORK_TREE_ENVVAR</span> <span class="o">=</span> <span class="s2">"IDEADUMP_ALLOW_INSIDE_WORK_TREE"</span>
+</span><span data-line="83"><span class="n">ALLOW_WORK_TREE_ENVVAR</span> <span class="o">=</span> <span class="s2">"IDEADUMP_ALLOW_INSIDE_WORK_TREE"</span>
+</span><span data-line="84">
 </span><span data-line="85">
-</span><span data-line="86">
-</span><span data-line="87"><span class="k">def</span><span class="w"> </span><span class="nf">enclosing_work_tree</span><span class="p">(</span><span class="n">root</span><span class="p">:</span> <span class="n">Path</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Path</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
-</span><span data-line="88"><span class="w">    </span><span class="sd">"""The git work tree ``root`` sits inside, when it is not a checkout of its own."""</span>
-</span><span data-line="89">    <span class="k">if</span> <span class="p">(</span><span class="n">root</span> <span class="o">/</span> <span class="s2">".git"</span><span class="p">)</span><span class="o">.</span><span class="n">exists</span><span class="p">():</span>
-</span><span data-line="90">        <span class="k">return</span> <span class="kc">None</span>
-</span><span data-line="91">    <span class="k">return</span> <span class="nb">next</span><span class="p">((</span><span class="n">p</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">root</span><span class="o">.</span><span class="n">parents</span> <span class="k">if</span> <span class="p">(</span><span class="n">p</span> <span class="o">/</span> <span class="s2">".git"</span><span class="p">)</span><span class="o">.</span><span class="n">exists</span><span class="p">()),</span> <span class="kc">None</span><span class="p">)</span>
+</span><span data-line="86"><span class="k">def</span><span class="w"> </span><span class="nf">enclosing_work_tree</span><span class="p">(</span><span class="n">root</span><span class="p">:</span> <span class="n">Path</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Path</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="87"><span class="w">    </span><span class="sd">"""The git work tree ``root`` sits inside, when it is not a checkout of its own."""</span>
+</span><span data-line="88">    <span class="k">if</span> <span class="p">(</span><span class="n">root</span> <span class="o">/</span> <span class="s2">".git"</span><span class="p">)</span><span class="o">.</span><span class="n">exists</span><span class="p">():</span>
+</span><span data-line="89">        <span class="k">return</span> <span class="kc">None</span>
+</span><span data-line="90">    <span class="k">return</span> <span class="nb">next</span><span class="p">((</span><span class="n">p</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">root</span><span class="o">.</span><span class="n">parents</span> <span class="k">if</span> <span class="p">(</span><span class="n">p</span> <span class="o">/</span> <span class="s2">".git"</span><span class="p">)</span><span class="o">.</span><span class="n">exists</span><span class="p">()),</span> <span class="kc">None</span><span class="p">)</span>
+</span><span data-line="91">
 </span><span data-line="92">
-</span><span data-line="93">
-</span><span data-line="94"><span class="k">def</span><span class="w"> </span><span class="nf">_refuse_foreign_work_tree</span><span class="p">(</span><span class="n">root</span><span class="p">:</span> <span class="n">Path</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-</span><span data-line="95">    <span class="n">enclosing</span> <span class="o">=</span> <span class="n">enclosing_work_tree</span><span class="p">(</span><span class="n">root</span><span class="p">)</span>
-</span><span data-line="96">    <span class="k">if</span> <span class="n">enclosing</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">ALLOW_WORK_TREE_ENVVAR</span><span class="p">):</span>
-</span><span data-line="97">        <span class="k">raise</span> <span class="n">IdeadumpError</span><span class="p">(</span>
-</span><span data-line="98">            <span class="sa">f</span><span class="s2">"the data folder </span><span class="si">{</span><span class="n">root</span><span class="si">}</span><span class="s2"> is inside the git work tree </span><span class="si">{</span><span class="n">enclosing</span><span class="si">}</span><span class="s2">, so a commit "</span>
-</span><span data-line="99">            <span class="s2">"there would carry the ideas. Point $IDEADUMP_DATA_DIR elsewhere, or, if that "</span>
-</span><span data-line="100">            <span class="sa">f</span><span class="s2">"repository is private and meant for them, set $</span><span class="si">{</span><span class="n">ALLOW_WORK_TREE_ENVVAR</span><span class="si">}</span><span class="s2">=1"</span>
-</span><span data-line="101">        <span class="p">)</span>
+</span><span data-line="93"><span class="k">def</span><span class="w"> </span><span class="nf">_refuse_foreign_work_tree</span><span class="p">(</span><span class="n">root</span><span class="p">:</span> <span class="n">Path</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="94">    <span class="n">enclosing</span> <span class="o">=</span> <span class="n">enclosing_work_tree</span><span class="p">(</span><span class="n">root</span><span class="p">)</span>
+</span><span data-line="95">    <span class="k">if</span> <span class="n">enclosing</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">ALLOW_WORK_TREE_ENVVAR</span><span class="p">):</span>
+</span><span data-line="96">        <span class="k">raise</span> <span class="n">IdeadumpError</span><span class="p">(</span>
+</span><span data-line="97">            <span class="sa">f</span><span class="s2">"the data folder </span><span class="si">{</span><span class="n">root</span><span class="si">}</span><span class="s2"> is inside the git work tree </span><span class="si">{</span><span class="n">enclosing</span><span class="si">}</span><span class="s2">, so a commit "</span>
+</span><span data-line="98">            <span class="s2">"there would carry the ideas. Point $IDEADUMP_DATA_DIR elsewhere, or, if that "</span>
+</span><span data-line="99">            <span class="sa">f</span><span class="s2">"repository is private and meant for them, set $</span><span class="si">{</span><span class="n">ALLOW_WORK_TREE_ENVVAR</span><span class="si">}</span><span class="s2">=1"</span>
+</span><span data-line="100">        <span class="p">)</span>
+</span><span data-line="101">
 </span><span data-line="102">
-</span><span data-line="103">
 <div class="viewcode-block" id="writing">
 <a class="viewcode-back" href="../../_autosummary/ideadump.store.html#ideadump.writing">[docs]</a>
-</span><span data-line="104"><span class="nd">@contextmanager</span>
-</span><span data-line="105"><span class="k">def</span><span class="w"> </span><span class="nf">writing</span><span class="p">(</span>
-</span><span data-line="106">    <span class="n">files</span><span class="p">:</span> <span class="n">MutableMapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-</span><span data-line="107">    <span class="o">*</span><span class="p">,</span>
-</span><span data-line="108">    <span class="n">data_dir_</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-</span><span data-line="109">    <span class="n">timeout</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="n">_LOCK_TIMEOUT</span><span class="p">,</span>
-</span><span data-line="110"><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Iterator</span><span class="p">[</span><span class="n">MutableMapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]]:</span>
-</span><span data-line="111"><span class="w">    </span><span class="sd">"""The store, held exclusively while a verb reads, changes and rewrites it.</span>
-</span><span data-line="112">
-</span><span data-line="113"><span class="sd">    Several sessions may capture ideas at the same moment; each write verb reads every</span>
-</span><span data-line="114"><span class="sd">    record, picks a free id, and rewrites the index, so two of them interleaving would</span>
-</span><span data-line="115"><span class="sd">    lose an idea. For the default folder store this takes a lock file in the data root</span>
-</span><span data-line="116"><span class="sd">    (created exclusively, so it works on every platform); a store passed in by the</span>
-</span><span data-line="117"><span class="sd">    caller is the caller's to serialise.</span>
+</span><span data-line="103"><span class="nd">@contextmanager</span>
+</span><span data-line="104"><span class="k">def</span><span class="w"> </span><span class="nf">writing</span><span class="p">(</span>
+</span><span data-line="105">    <span class="n">files</span><span class="p">:</span> <span class="n">MutableMapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="106">    <span class="o">*</span><span class="p">,</span>
+</span><span data-line="107">    <span class="n">data_dir_</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="108">    <span class="n">timeout</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="n">_LOCK_TIMEOUT</span><span class="p">,</span>
+</span><span data-line="109"><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Iterator</span><span class="p">[</span><span class="n">MutableMapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]]:</span>
+</span><span data-line="110"><span class="w">    </span><span class="sd">"""The store, held exclusively while a verb reads, changes and rewrites it.</span>
+</span><span data-line="111">
+</span><span data-line="112"><span class="sd">    Several sessions may capture ideas at the same moment; each write verb reads every</span>
+</span><span data-line="113"><span class="sd">    record, picks a free id, and rewrites the index, so two of them interleaving would</span>
+</span><span data-line="114"><span class="sd">    lose an idea. For the default folder store this takes an operating-system lock on a</span>
+</span><span data-line="115"><span class="sd">    file in the data root: it lasts for as long as its holder runs, however long that</span>
+</span><span data-line="116"><span class="sd">    is, and ends with it, so nobody has to guess whether it is still in use. It is not</span>
+</span><span data-line="117"><span class="sd">    re-entrant. A store passed in by the caller is the caller's to serialise.</span>
 </span><span data-line="118"><span class="sd">    """</span>
 </span><span data-line="119">    <span class="k">if</span> <span class="n">files</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
 </span><span data-line="120">        <span class="k">yield</span> <span class="n">files</span>
@@ -254,31 +254,83 @@ data-aria-dark="Switch to auto color mode">
 </span><span data-line="122">    <span class="n">root</span> <span class="o">=</span> <span class="n">data_dir</span><span class="p">(</span><span class="n">data_dir_</span><span class="p">)</span>
 </span><span data-line="123">    <span class="n">_refuse_foreign_work_tree</span><span class="p">(</span><span class="n">root</span><span class="p">)</span>
 </span><span data-line="124">    <span class="n">root</span><span class="o">.</span><span class="n">mkdir</span><span class="p">(</span><span class="n">parents</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">exist_ok</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
-</span><span data-line="125">    <span class="n">lock</span> <span class="o">=</span> <span class="n">root</span> <span class="o">/</span> <span class="n">_LOCK_FILE</span>
-</span><span data-line="126">    <span class="n">deadline</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">monotonic</span><span class="p">()</span> <span class="o">+</span> <span class="n">timeout</span>
-</span><span data-line="127">    <span class="k">while</span> <span class="kc">True</span><span class="p">:</span>
-</span><span data-line="128">        <span class="k">try</span><span class="p">:</span>
-</span><span data-line="129">            <span class="n">fd</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">open</span><span class="p">(</span><span class="n">lock</span><span class="p">,</span> <span class="n">os</span><span class="o">.</span><span class="n">O_CREAT</span> <span class="o">|</span> <span class="n">os</span><span class="o">.</span><span class="n">O_EXCL</span> <span class="o">|</span> <span class="n">os</span><span class="o">.</span><span class="n">O_WRONLY</span><span class="p">)</span>
-</span><span data-line="130">            <span class="n">os</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="n">fd</span><span class="p">,</span> <span class="nb">str</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">getpid</span><span class="p">())</span><span class="o">.</span><span class="n">encode</span><span class="p">())</span>
-</span><span data-line="131">            <span class="n">os</span><span class="o">.</span><span class="n">close</span><span class="p">(</span><span class="n">fd</span><span class="p">)</span>
-</span><span data-line="132">            <span class="k">break</span>
-</span><span data-line="133">        <span class="k">except</span> <span class="ne">FileExistsError</span><span class="p">:</span>
-</span><span data-line="134">            <span class="k">try</span><span class="p">:</span>
-</span><span data-line="135">                <span class="k">if</span> <span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">()</span> <span class="o">-</span> <span class="n">lock</span><span class="o">.</span><span class="n">stat</span><span class="p">()</span><span class="o">.</span><span class="n">st_mtime</span> <span class="o">&gt;</span> <span class="n">_LOCK_STALE</span><span class="p">:</span>
-</span><span data-line="136">                    <span class="n">lock</span><span class="o">.</span><span class="n">unlink</span><span class="p">(</span><span class="n">missing_ok</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
-</span><span data-line="137">                    <span class="k">continue</span>
-</span><span data-line="138">            <span class="k">except</span> <span class="ne">FileNotFoundError</span><span class="p">:</span>
-</span><span data-line="139">                <span class="k">continue</span>
-</span><span data-line="140">            <span class="k">if</span> <span class="n">time</span><span class="o">.</span><span class="n">monotonic</span><span class="p">()</span> <span class="o">&gt;</span> <span class="n">deadline</span><span class="p">:</span>
-</span><span data-line="141">                <span class="k">raise</span> <span class="n">IdeadumpError</span><span class="p">(</span>
-</span><span data-line="142">                    <span class="sa">f</span><span class="s2">"another ideadump write holds </span><span class="si">{</span><span class="n">lock</span><span class="si">}</span><span class="s2">; if no other ideadump is running, delete that file"</span>
-</span><span data-line="143">                <span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="kc">None</span>
-</span><span data-line="144">            <span class="n">time</span><span class="o">.</span><span class="n">sleep</span><span class="p">(</span><span class="n">_LOCK_POLL</span><span class="p">)</span>
-</span><span data-line="145">    <span class="k">try</span><span class="p">:</span>
-</span><span data-line="146">        <span class="k">yield</span> <span class="n">text_files</span><span class="p">(</span><span class="n">root</span><span class="p">)</span>
-</span><span data-line="147">    <span class="k">finally</span><span class="p">:</span>
-</span><span data-line="148">        <span class="n">lock</span><span class="o">.</span><span class="n">unlink</span><span class="p">(</span><span class="n">missing_ok</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span></div>
+</span><span data-line="125">    <span class="k">with</span> <span class="n">_locked</span><span class="p">(</span><span class="n">root</span> <span class="o">/</span> <span class="n">_LOCK_FILE</span><span class="p">,</span> <span class="n">timeout</span><span class="o">=</span><span class="n">timeout</span><span class="p">):</span>
+</span><span data-line="126">        <span class="k">yield</span> <span class="n">text_files</span><span class="p">(</span><span class="n">root</span><span class="p">)</span></div>
 
+</span><span data-line="127">
+</span><span data-line="128">
+</span><span data-line="129"><span class="nd">@contextmanager</span>
+</span><span data-line="130"><span class="k">def</span><span class="w"> </span><span class="nf">_locked</span><span class="p">(</span><span class="n">path</span><span class="p">:</span> <span class="n">Path</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">timeout</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Iterator</span><span class="p">[</span><span class="kc">None</span><span class="p">]:</span>
+</span><span data-line="131"><span class="w">    </span><span class="sd">"""Hold the operating system's exclusive lock on the file at ``path``.</span>
+</span><span data-line="132">
+</span><span data-line="133"><span class="sd">    The file is removed at the end, so a checkout of the ideas has nothing to ignore. A</span>
+</span><span data-line="134"><span class="sd">    writer that was waiting for it then holds a lock on a file that is no longer there,</span>
+</span><span data-line="135"><span class="sd">    which :func:`_open_locked` notices.</span>
+</span><span data-line="136"><span class="sd">    """</span>
+</span><span data-line="137">    <span class="n">deadline</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">monotonic</span><span class="p">()</span> <span class="o">+</span> <span class="n">timeout</span>
+</span><span data-line="138">    <span class="k">while</span> <span class="p">(</span><span class="n">fd</span> <span class="o">:=</span> <span class="n">_open_locked</span><span class="p">(</span><span class="n">path</span><span class="p">))</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="139">        <span class="k">if</span> <span class="n">time</span><span class="o">.</span><span class="n">monotonic</span><span class="p">()</span> <span class="o">&gt;</span> <span class="n">deadline</span><span class="p">:</span>
+</span><span data-line="140">            <span class="k">raise</span> <span class="n">IdeadumpError</span><span class="p">(</span>
+</span><span data-line="141">                <span class="sa">f</span><span class="s2">"another ideadump is writing (it holds </span><span class="si">{</span><span class="n">path</span><span class="si">}</span><span class="s2">; waited </span><span class="si">{</span><span class="n">timeout</span><span class="si">:</span><span class="s2">g</span><span class="si">}</span><span class="s2"> s): "</span>
+</span><span data-line="142">                <span class="s2">"try again when it is done. If none is, check that you may write there"</span>
+</span><span data-line="143">            <span class="p">)</span>
+</span><span data-line="144">        <span class="n">time</span><span class="o">.</span><span class="n">sleep</span><span class="p">(</span><span class="n">_LOCK_POLL</span><span class="p">)</span>
+</span><span data-line="145">    <span class="k">try</span><span class="p">:</span>
+</span><span data-line="146">        <span class="k">yield</span>
+</span><span data-line="147">    <span class="k">finally</span><span class="p">:</span>
+</span><span data-line="148">        <span class="k">if</span> <span class="n">os</span><span class="o">.</span><span class="n">name</span> <span class="o">==</span> <span class="s2">"nt"</span><span class="p">:</span>  <span class="c1"># an open file cannot be removed, by us or by another</span>
+</span><span data-line="149">            <span class="n">os</span><span class="o">.</span><span class="n">close</span><span class="p">(</span><span class="n">fd</span><span class="p">)</span>
+</span><span data-line="150">            <span class="k">with</span> <span class="n">suppress</span><span class="p">(</span><span class="ne">OSError</span><span class="p">):</span>  <span class="c1"># the next writer has it open, and removes it</span>
+</span><span data-line="151">                <span class="n">path</span><span class="o">.</span><span class="n">unlink</span><span class="p">()</span>
+</span><span data-line="152">        <span class="k">else</span><span class="p">:</span>
+</span><span data-line="153">            <span class="k">try</span><span class="p">:</span>
+</span><span data-line="154">                <span class="n">path</span><span class="o">.</span><span class="n">unlink</span><span class="p">(</span><span class="n">missing_ok</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+</span><span data-line="155">            <span class="k">finally</span><span class="p">:</span>
+</span><span data-line="156">                <span class="n">os</span><span class="o">.</span><span class="n">close</span><span class="p">(</span><span class="n">fd</span><span class="p">)</span>
+</span><span data-line="157">
+</span><span data-line="158">
+</span><span data-line="159"><span class="k">def</span><span class="w"> </span><span class="nf">_open_locked</span><span class="p">(</span><span class="n">path</span><span class="p">:</span> <span class="n">Path</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="160"><span class="w">    </span><span class="sd">"""An open, exclusively locked file at ``path``, or ``None`` when another has it."""</span>
+</span><span data-line="161">    <span class="k">try</span><span class="p">:</span>
+</span><span data-line="162">        <span class="n">fd</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">open</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="n">os</span><span class="o">.</span><span class="n">O_CREAT</span> <span class="o">|</span> <span class="n">os</span><span class="o">.</span><span class="n">O_RDWR</span><span class="p">)</span>
+</span><span data-line="163">    <span class="k">except</span> <span class="ne">PermissionError</span><span class="p">:</span>
+</span><span data-line="164">        <span class="k">if</span> <span class="n">os</span><span class="o">.</span><span class="n">name</span> <span class="o">==</span> <span class="s2">"nt"</span><span class="p">:</span>  <span class="c1"># as a rule: being removed by the one before</span>
+</span><span data-line="165">            <span class="k">return</span> <span class="kc">None</span>
+</span><span data-line="166">        <span class="k">raise</span>
+</span><span data-line="167">    <span class="k">try</span><span class="p">:</span>
+</span><span data-line="168">        <span class="k">if</span> <span class="n">_lock</span><span class="p">(</span><span class="n">fd</span><span class="p">)</span> <span class="ow">and</span> <span class="n">_is_at</span><span class="p">(</span><span class="n">fd</span><span class="p">,</span> <span class="n">path</span><span class="p">):</span>
+</span><span data-line="169">            <span class="k">return</span> <span class="n">fd</span>
+</span><span data-line="170">    <span class="k">except</span> <span class="ne">BaseException</span><span class="p">:</span>
+</span><span data-line="171">        <span class="n">os</span><span class="o">.</span><span class="n">close</span><span class="p">(</span><span class="n">fd</span><span class="p">)</span>
+</span><span data-line="172">        <span class="k">raise</span>
+</span><span data-line="173">    <span class="n">os</span><span class="o">.</span><span class="n">close</span><span class="p">(</span><span class="n">fd</span><span class="p">)</span>
+</span><span data-line="174">    <span class="k">return</span> <span class="kc">None</span>
+</span><span data-line="175">
+</span><span data-line="176">
+</span><span data-line="177"><span class="k">def</span><span class="w"> </span><span class="nf">_lock</span><span class="p">(</span><span class="n">fd</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+</span><span data-line="178"><span class="w">    </span><span class="sd">"""Take the exclusive lock on an open file, without waiting: whether it was free."""</span>
+</span><span data-line="179">    <span class="k">try</span><span class="p">:</span>
+</span><span data-line="180">        <span class="k">if</span> <span class="n">os</span><span class="o">.</span><span class="n">name</span> <span class="o">==</span> <span class="s2">"nt"</span><span class="p">:</span>
+</span><span data-line="181">            <span class="kn">import</span><span class="w"> </span><span class="nn">msvcrt</span>
+</span><span data-line="182">
+</span><span data-line="183">            <span class="n">msvcrt</span><span class="o">.</span><span class="n">locking</span><span class="p">(</span><span class="n">fd</span><span class="p">,</span> <span class="n">msvcrt</span><span class="o">.</span><span class="n">LK_NBLCK</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
+</span><span data-line="184">        <span class="k">else</span><span class="p">:</span>
+</span><span data-line="185">            <span class="kn">import</span><span class="w"> </span><span class="nn">fcntl</span>
+</span><span data-line="186">
+</span><span data-line="187">            <span class="n">fcntl</span><span class="o">.</span><span class="n">flock</span><span class="p">(</span><span class="n">fd</span><span class="p">,</span> <span class="n">fcntl</span><span class="o">.</span><span class="n">LOCK_EX</span> <span class="o">|</span> <span class="n">fcntl</span><span class="o">.</span><span class="n">LOCK_NB</span><span class="p">)</span>
+</span><span data-line="188">    <span class="k">except</span> <span class="p">(</span><span class="ne">BlockingIOError</span><span class="p">,</span> <span class="ne">PermissionError</span><span class="p">):</span>  <span class="c1"># the second on Windows</span>
+</span><span data-line="189">        <span class="k">return</span> <span class="kc">False</span>
+</span><span data-line="190">    <span class="k">return</span> <span class="kc">True</span>
+</span><span data-line="191">
+</span><span data-line="192">
+</span><span data-line="193"><span class="k">def</span><span class="w"> </span><span class="nf">_is_at</span><span class="p">(</span><span class="n">fd</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">path</span><span class="p">:</span> <span class="n">Path</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+</span><span data-line="194"><span class="w">    </span><span class="sd">"""Whether the open file is still the one at ``path``, not removed since."""</span>
+</span><span data-line="195">    <span class="k">if</span> <span class="n">os</span><span class="o">.</span><span class="n">name</span> <span class="o">==</span> <span class="s2">"nt"</span><span class="p">:</span>  <span class="c1"># an open file cannot be removed there</span>
+</span><span data-line="196">        <span class="k">return</span> <span class="kc">True</span>
+</span><span data-line="197">    <span class="k">try</span><span class="p">:</span>
+</span><span data-line="198">        <span class="k">return</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">samestat</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">fstat</span><span class="p">(</span><span class="n">fd</span><span class="p">),</span> <span class="n">os</span><span class="o">.</span><span class="n">stat</span><span class="p">(</span><span class="n">path</span><span class="p">))</span>
+</span><span data-line="199">    <span class="k">except</span> <span class="ne">FileNotFoundError</span><span class="p">:</span>
+</span><span data-line="200">        <span class="k">return</span> <span class="kc">False</span>
 </span></pre></div>
         </article><button class="back-to-top" type="button">
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
@@ -306,7 +358,7 @@ data-aria-dark="Switch to auto color mode">
     </div>
   </div>
 </footer>
-      <script src="../../_static/documentation_options.js?v=bbaf98b3"></script>
+      <script src="../../_static/documentation_options.js?v=53b53b71"></script>
       <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
