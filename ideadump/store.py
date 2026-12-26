@@ -21,7 +21,7 @@ from __future__ import annotations
 import os
 import time
 from collections.abc import Iterator, MutableMapping
-from contextlib import contextmanager
+from contextlib import contextmanager, suppress
 from pathlib import Path
 from typing import Any
 
@@ -77,7 +77,6 @@ def resolve_files(
 
 _LOCK_FILE = ".ideadump.lock"
 _LOCK_TIMEOUT = 30.0  # seconds to wait for another writer
-_LOCK_STALE = 120.0  # a lock older than this was left by a crashed process
 _LOCK_POLL = 0.05
 
 
@@ -112,9 +111,10 @@ def writing(
 
     Several sessions may capture ideas at the same moment; each write verb reads every
     record, picks a free id, and rewrites the index, so two of them interleaving would
-    lose an idea. For the default folder store this takes a lock file in the data root
-    (created exclusively, so it works on every platform); a store passed in by the
-    caller is the caller's to serialise.
+    lose an idea. For the default folder store this takes an operating-system lock on a
+    file in the data root: it lasts for as long as its holder runs, however long that
+    is, and ends with it, so nobody has to guess whether it is still in use. It is not
+    re-entrant. A store passed in by the caller is the caller's to serialise.
     """
     if files is not None:
         yield files
@@ -122,27 +122,64 @@ def writing(
     root = data_dir(data_dir_)
     _refuse_foreign_work_tree(root)
     root.mkdir(parents=True, exist_ok=True)
-    lock = root / _LOCK_FILE
-    deadline = time.monotonic() + timeout
-    while True:
-        try:
-            fd = os.open(lock, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
-            os.write(fd, str(os.getpid()).encode())
-            os.close(fd)
-            break
-        except FileExistsError:
-            try:
-                if time.time() - lock.stat().st_mtime > _LOCK_STALE:
-                    lock.unlink(missing_ok=True)
-                    continue
-            except FileNotFoundError:
-                continue
-            if time.monotonic() > deadline:
-                raise IdeadumpError(
-                    f"another ideadump write holds {lock}; if no other ideadump is running, delete that file"
-                ) from None
-            time.sleep(_LOCK_POLL)
-    try:
+    with _locked(root / _LOCK_FILE, timeout=timeout):
         yield text_files(root)
+
+
+@contextmanager
+def _locked(path: Path, *, timeout: float) -> Iterator[None]:
+    """Hold the operating system's exclusive lock on the file at ``path``.
+
+    The file is removed at the end, so a checkout of the ideas has nothing to ignore. A
+    writer that was waiting for it then holds a lock on a file that is no longer there,
+    which :func:`_open_locked` notices.
+    """
+    deadline = time.monotonic() + timeout
+    while (fd := _open_locked(path)) is None:
+        if time.monotonic() > deadline:
+            raise IdeadumpError(
+                f"another ideadump is writing (it holds {path}; waited {timeout:g} s): "
+                "try again when it is done"
+            )
+        time.sleep(_LOCK_POLL)
+    try:
+        yield
     finally:
-        lock.unlink(missing_ok=True)
+        if os.name == "nt":  # an open file cannot be removed, by us or by another
+            os.close(fd)
+            with suppress(OSError):  # the next writer has it open, and removes it
+                path.unlink()
+        else:
+            path.unlink(missing_ok=True)
+            os.close(fd)
+
+
+def _open_locked(path: Path) -> int | None:
+    """An open, exclusively locked file at ``path``, or ``None`` when another has it."""
+    if os.name == "nt":
+        import msvcrt
+
+        try:
+            fd = os.open(path, os.O_CREAT | os.O_RDWR)
+        except PermissionError:  # being removed by the one before
+            return None
+        try:
+            msvcrt.locking(fd, msvcrt.LK_NBLCK, 1)
+            return fd
+        except PermissionError:
+            os.close(fd)
+            return None
+    import fcntl
+
+    fd = os.open(path, os.O_CREAT | os.O_RDWR)
+    try:
+        fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        if os.path.samestat(os.fstat(fd), os.stat(path)):
+            return fd
+    except (BlockingIOError, FileNotFoundError):  # held, or removed meanwhile
+        pass
+    except BaseException:
+        os.close(fd)
+        raise
+    os.close(fd)
+    return None
