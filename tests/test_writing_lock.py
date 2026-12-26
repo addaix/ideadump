@@ -86,3 +86,38 @@ def test_the_lock_is_given_back_when_the_write_fails(tmp_path):
             raise RuntimeError("no")
     with writing(data_dir_=tmp_path, timeout=0.2):
         pass
+
+
+@pytest.mark.parametrize("next_writer_made_a_new_one", [False, True])
+def test_a_lock_on_a_file_that_was_removed_does_not_count(
+    tmp_path, monkeypatch, next_writer_made_a_new_one
+):
+    fcntl = pytest.importorskip("fcntl")
+    flock, path, locked = fcntl.flock, tmp_path / LOCK, []
+
+    def flock_after_a_removal(fd, how):
+        if not locked:
+            path.unlink()
+            if next_writer_made_a_new_one:
+                path.write_text("")
+        locked.append(fd)
+        flock(fd, how)
+
+    monkeypatch.setattr(fcntl, "flock", flock_after_a_removal)
+    with writing(data_dir_=tmp_path, timeout=5):
+        assert len(locked) == 2
+        assert path.exists()
+
+
+@pytest.mark.skipif(os.name == "nt", reason="the file is removed after the lock there")
+def test_the_lock_is_given_back_when_its_file_cannot_be_removed(tmp_path, monkeypatch):
+    def refuse(self, missing_ok=False):
+        raise PermissionError(1, "no", str(self))
+
+    with monkeypatch.context() as patched:
+        patched.setattr("pathlib.Path.unlink", refuse)
+        with pytest.raises(PermissionError):
+            with writing(data_dir_=tmp_path):
+                pass
+    with writing(data_dir_=tmp_path, timeout=0.2):
+        pass

@@ -139,7 +139,7 @@ def _locked(path: Path, *, timeout: float) -> Iterator[None]:
         if time.monotonic() > deadline:
             raise IdeadumpError(
                 f"another ideadump is writing (it holds {path}; waited {timeout:g} s): "
-                "try again when it is done"
+                "try again when it is done. If none is, check that you may write there"
             )
         time.sleep(_LOCK_POLL)
     try:
@@ -150,36 +150,51 @@ def _locked(path: Path, *, timeout: float) -> Iterator[None]:
             with suppress(OSError):  # the next writer has it open, and removes it
                 path.unlink()
         else:
-            path.unlink(missing_ok=True)
-            os.close(fd)
+            try:
+                path.unlink(missing_ok=True)
+            finally:
+                os.close(fd)
 
 
 def _open_locked(path: Path) -> int | None:
     """An open, exclusively locked file at ``path``, or ``None`` when another has it."""
-    if os.name == "nt":
-        import msvcrt
-
-        try:
-            fd = os.open(path, os.O_CREAT | os.O_RDWR)
-        except PermissionError:  # being removed by the one before
-            return None
-        try:
-            msvcrt.locking(fd, msvcrt.LK_NBLCK, 1)
-            return fd
-        except PermissionError:
-            os.close(fd)
-            return None
-    import fcntl
-
-    fd = os.open(path, os.O_CREAT | os.O_RDWR)
     try:
-        fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        if os.path.samestat(os.fstat(fd), os.stat(path)):
+        fd = os.open(path, os.O_CREAT | os.O_RDWR)
+    except PermissionError:
+        if os.name == "nt":  # as a rule: being removed by the one before
+            return None
+        raise
+    try:
+        if _lock(fd) and _is_at(fd, path):
             return fd
-    except (BlockingIOError, FileNotFoundError):  # held, or removed meanwhile
-        pass
     except BaseException:
         os.close(fd)
         raise
     os.close(fd)
     return None
+
+
+def _lock(fd: int) -> bool:
+    """Take the exclusive lock on an open file, without waiting: whether it was free."""
+    try:
+        if os.name == "nt":
+            import msvcrt
+
+            msvcrt.locking(fd, msvcrt.LK_NBLCK, 1)
+        else:
+            import fcntl
+
+            fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except (BlockingIOError, PermissionError):  # the second on Windows
+        return False
+    return True
+
+
+def _is_at(fd: int, path: Path) -> bool:
+    """Whether the open file is still the one at ``path``, not removed since."""
+    if os.name == "nt":  # an open file cannot be removed there
+        return True
+    try:
+        return os.path.samestat(os.fstat(fd), os.stat(path))
+    except FileNotFoundError:
+        return False
